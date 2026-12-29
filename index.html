@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shiny htrluna | Héctor Luna — Creador de contenido Pokémon</title>
+<meta name="description" content="Shiny htrluna — Héctor Luna, creador de contenido Pokémon en Monterrey: cartas TCG, Master Sets, Serie 151, fangames, carreras con la comunidad y datos de todo el universo Pokémon.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23fff' stroke='%23222' stroke-width='6'/><path d='M4 50a46 46 0 0 1 92 0z' fill='%23e3350d'/><rect x='4' y='46' width='92' height='8' fill='%23222'/><circle cx='50' cy='50' r='13' fill='%23fff' stroke='%23222' stroke-width='6'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#e3350d; --red-d:#b32708; --yellow:#ffcb05; --yellow-d:#c79c00;
+  --blue:#2a75bb; --blue-d:#1b4f82; --ink:#21386e; --dark:#23272f;
+  --bg:#ffffff; --soft:#f4f7ff; --soft2:#fff8e1; --card:#ffffff;
+  --line:#e3e9f7; --txt:#2b2f38;
+  --muted:#5d6480;
+  --shadow:0 10px 30px rgba(33,56,110,.12);
+  --shadow-lg:0 18px 44px rgba(33,56,110,.18);
+  --r:20px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{
+  font-family:'Nunito',system-ui,sans-serif;color:var(--txt);background:var(--bg);
+  line-height:1.55;overflow-x:hidden;
+}
+/* ---------- fondo de estrellitas animado ---------- */
+body::before{
+  content:"";position:fixed;inset:-60px;z-index:-1;pointer-events:none;
+  background-image:
+    radial-gradient(circle, rgba(255,203,5,.35) 2px, transparent 2.6px),
+    radial-gradient(circle, rgba(42,117,187,.22) 2px, transparent 2.6px),
+    radial-gradient(circle, rgba(227,53,13,.16) 1.6px, transparent 2.2px);
+  background-size:130px 130px, 190px 190px, 90px 90px;
+  background-position:0 0, 60px 80px, 30px 40px;
+  animation:starDrift 26s linear infinite;
+}
+@keyframes starDrift{from{background-position:0 0,60px 80px,30px 40px}to{background-position:130px 260px,-130px 340px,90px -180px}}
+img{max-width:100%;display:block}
+a{color:var(--blue);text-decoration:none}
+h1,h2,h3,.baloo{font-family:'Baloo 2',cursive;line-height:1.15;color:var(--ink)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+section{padding:64px 0 8px}
+.sec-head{text-align:center;max-width:720px;margin:0 auto 30px}
+.sec-head .kicker{display:inline-block;background:var(--yellow);color:#5c4300;font-weight:800;
+  font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;padding:5px 14px;border-radius:999px;
+  border:2px solid var(--yellow-d);box-shadow:0 3px 0 var(--yellow-d)}
+.sec-head h2{font-size:clamp(1.7rem,5vw,2.5rem);margin:14px 0 8px}
+.sec-head p{color:var(--muted);font-size:1.02rem}
+/* ---------- reveal al hacer scroll ---------- */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.25,1)}
+.reveal.in{opacity:1;transform:none}
+.reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}
+/* ---------- header ---------- */
+header{
+  position:sticky;top:0;z-index:100;background:rgba(255,255,255,.92);
+  backdrop-filter:blur(10px);border-bottom:3px solid var(--yellow);
+  box-shadow:0 4px 18px rgba(33,56,110,.08);
+}
+.nav{display:flex;align-items:center;gap:14px;padding:10px 0}
+.brand{display:flex;align-items:center;gap:11px;font-family:'Baloo 2',cursive;font-weight:800;
+  font-size:1.3rem;color:var(--ink);white-space:nowrap}
+.brand .ballslot{flex:none}
+/* Pokébola CSS pura */
+.pokeball{position:relative;width:46px;height:46px;cursor:pointer;flex:none;
+  animation:pbWiggle 5s ease-in-out infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+.pokeball .pb-top{position:absolute;left:0;right:0;top:0;height:50%;background:linear-gradient(180deg,#ff5a36,var(--red));
+  border:3px solid #222;border-bottom:none;border-radius:999px 999px 0 0;z-index:1;
+  transform-origin:12% 100%;transition:transform .38s cubic-bezier(.34,1.56,.64,1)}
+.pokeball .pb-bottom{position:absolute;left:0;right:0;bottom:0;height:50%;background:linear-gradient(180deg,#fff,#dfe6f2);
+  border:3px solid #222;border-top:none;border-radius:0 0 999px 999px}
+.pokeball .pb-band{position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;background:#222;z-index:2}
+.pokeball .pb-btn{position:absolute;left:50%;top:50%;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;
+  background:#fff;border:3.5px solid #222;border-radius:50%;z-index:3;transition:background .3s, box-shadow .3s}
+.pokeball:hover .pb-top,.pokeball.open .pb-top{transform:rotate(-38deg)}
+.pokeball:hover .pb-btn,.pokeball.open .pb-btn{background:var(--yellow);box-shadow:0 0 12px 3px rgba(255,203,5,.8)}
+@keyframes pbWiggle{0%,100%{transform:rotate(0)}8%{transform:rotate(-9deg)}16%{transform:rotate(8deg)}24%{transform:rotate(0)}}
+.menu{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none;padding:4px 2px}
+.menu::-webkit-scrollbar{display:none}
+.menu a{font-weight:800;font-size:.92rem;color:var(--ink);padding:8px 12px;border-radius:999px;white-space:nowrap;transition:.25s}
+.menu a:hover{background:var(--ink);color:#fff;transform:translateY(-2px)}
+/* ---------- botones ---------- */
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:'Baloo 2',cursive;font-weight:700;
+  font-size:1rem;padding:12px 24px;border-radius:999px;border:3px solid transparent;cursor:pointer;
+  transition:transform .2s, box-shadow .2s;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.btn:hover{transform:translateY(-3px) scale(1.02)}
+.btn:active{transform:translateY(1px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn-red{background:var(--red);color:#fff;border-color:var(--red-d)}
+.btn-blue{background:var(--blue);color:#fff;border-color:var(--blue-d)}
+.btn-yellow{background:var(--yellow);color:#5c4300;border-color:var(--yellow-d)}
+.btn-ghost{background:#fff;color:var(--ink);border-color:var(--ink)}
+/* ---------- hero ---------- */
+.hero{padding:44px 0 10px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1fr;gap:28px;align-items:center}
+@media(min-width:860px){.hero-grid{grid-template-columns:1.05fr .95fr}}
+.hero-photo{position:relative;max-width:440px;margin:0 auto;width:100%}
+.hero-photo img.main{border-radius:26px;border:4px solid var(--ink);box-shadow:var(--shadow-lg);width:100%}
+.hero-photo .frame-star{position:absolute;font-size:1.7rem;animation:floaty 3.2s ease-in-out infinite;z-index:2}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-13px) rotate(10deg)}}
+.hero h1{font-size:clamp(2.4rem,8vw,4rem);font-weight:800}
+.hero h1 .hl{color:var(--red);position:relative;white-space:nowrap}
+.hero h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:.32em;background:var(--yellow);z-index:-1;border-radius:4px}
+.hero .tag{font-size:1.12rem;color:var(--muted);margin:14px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 22px}
+.chip{background:var(--soft);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;font-size:.85rem;color:var(--ink)}
+.chip:nth-child(odd){background:var(--soft2);border-color:#f0df9a}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px}
+/* desfile de sprites pixel */
+.parade{margin-top:26px;background:linear-gradient(180deg,#eaf3ff,#fff);border:3px dashed var(--blue);
+  border-radius:var(--r);padding:12px 10px 4px;overflow:hidden}
+.parade .p-title{text-align:center;font-family:'Baloo 2',cursive;font-weight:700;color:var(--ink);font-size:.95rem;margin-bottom:2px}
+.parade-row{display:flex;justify-content:space-around;align-items:flex-end;gap:4px;flex-wrap:nowrap}
+.parade figure{text-align:center;flex:1;min-width:0}
+.parade figure img{height:56px;width:auto;margin:0 auto;image-rendering:pixelated;animation:bounceP 1.6s ease-in-out infinite}
+.parade figure:nth-child(2) img{animation-delay:.18s}.parade figure:nth-child(3) img{animation-delay:.36s}
+.parade figure:nth-child(4) img{animation-delay:.54s}.parade figure:nth-child(5) img{animation-delay:.72s}
+.parade figure:nth-child(6) img{animation-delay:.9s}
+.parade figcaption{font-size:.68rem;font-weight:800;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes bounceP{0%,100%{transform:translateY(0)}30%{transform:translateY(-11px)}55%{transform:translateY(0) scaleX(-1)}80%{transform:translateY(-6px)}}
+/* ---------- stats ---------- */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(min-width:860px){.stats-grid{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--card);border:3px solid var(--line);border-radius:var(--r);padding:20px 14px;text-align:center;
+  box-shadow:var(--shadow);transition:transform .25s}
+.stat:hover{transform:translateY(-6px) rotate(-1deg)}
+.stat .num{font-family:'Baloo 2',cursive;font-weight:800;font-size:clamp(1.6rem,5vw,2.2rem);color:var(--ink)}
+.stat .lbl{font-weight:800;color:var(--muted);font-size:.9rem}
+.stat .ico{font-size:1.5rem;display:block;margin-bottom:4px;animation:floaty 3.6s ease-in-out infinite}
+.stat.red{border-color:#f6c3b3}.stat.blue{border-color:#bcd7f2}.stat.yellow{border-color:#f0df9a}.stat.dark{border-color:#c3cbd9}
+.stats-note{text-align:center;color:var(--muted);font-size:.85rem;margin-top:12px}
+.views-band{margin-top:18px;background:var(--ink);border-radius:var(--r);padding:22px;color:#fff;box-shadow:var(--shadow-lg)}
+.views-band h3{color:#fff;text-align:center;margin-bottom:4px}
+.views-band p.sub{text-align:center;color:#bcd0ff;font-size:.9rem;margin-bottom:16px}
+.views-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:860px){.views-grid{grid-template-columns:repeat(4,1fr)}}
+.view{text-align:center;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.15);border-radius:14px;padding:14px 8px}
+.view .num{font-family:'Baloo 2',cursive;font-weight:800;font-size:1.45rem;color:var(--yellow)}
+.view .lbl{font-size:.82rem;font-weight:700;color:#dbe6ff}
+/* ---------- tarjetas de redes ---------- */
+.net-grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:700px){.net-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1000px){.net-grid{grid-template-columns:repeat(4,1fr)}}
+.net-card{background:var(--card);border:3px solid var(--line);border-radius:var(--r);padding:22px 18px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:6px;transition:transform .3s,box-shadow .3s;position:relative;overflow:hidden}
+.net-card::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--red)}
+.net-card.yt::before{background:var(--red)}.net-card.ig::before{background:linear-gradient(90deg,#feda75,#fa7e1e,#d62976,#962fbf)}
+.net-card.tt::before{background:#111}.net-card.fb::before{background:var(--blue)}
+.net-card:hover{transform:translateY(-8px);box-shadow:var(--shadow-lg)}
+.net-card h3{font-size:1.25rem}
+.net-card .handle{font-weight:800;color:var(--blue)}
+.net-card p{color:var(--muted);font-size:.94rem;flex:1}
+.net-card a.go{font-family:'Baloo 2',cursive;font-weight:700;color:var(--red)}
+/* ---------- Isla Eevee ---------- */
+.eevee-box{background:linear-gradient(180deg,#fff7e0,#eaf6ff);border:3px solid var(--yellow-d);border-radius:26px;
+  padding:26px 20px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
+.eevee-count{text-align:center;font-family:'Baloo 2',cursive}
+.eevee-count .big{font-size:clamp(2rem,7vw,3.2rem);font-weight:800;color:var(--ink)}
+.eevee-count .big b{color:var(--red)}
+.progress{height:26px;background:#fff;border:3px solid var(--ink);border-radius:999px;overflow:hidden;margin:16px auto 8px;max-width:640px}
+.progress .fill{height:100%;width:0;border-radius:999px;background:repeating-linear-gradient(45deg,var(--red) 0 14px,#ff6a4d 14px 28px);
+  transition:width 1.8s cubic-bezier(.2,.8,.25,1);position:relative}
+.progress .fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);
+  animation:shimmer 1.8s linear infinite;background-size:200% 100%}
+@keyframes shimmer{from{background-position:180% 0}to{background-position:-80% 0}}
+.eevee-row{display:flex;justify-content:center;align-items:flex-end;gap:6px;flex-wrap:wrap;margin:14px 0 6px}
+.eevee-row img{height:52px;width:auto;image-rendering:pixelated;animation:bounceP 1.8s ease-in-out infinite}
+.eevee-row img:nth-child(odd){animation-delay:.3s}
+.eevee-txt{max-width:680px;margin:8px auto 0;text-align:center;color:var(--muted)}
+.eevee-txt b{color:var(--ink)}
+</style>
+</head>
+<body>
+<style>
+/* ---------- videos ---------- */
+.vid-grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:700px){.vid-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1000px){.vid-grid{grid-template-columns:repeat(3,1fr)}}
+.vid-card{background:#fff;border:3px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);
+  transition:transform .3s,box-shadow .3s;display:flex;flex-direction:column}
+.vid-card:hover{transform:translateY(-8px) rotate(-.5deg);box-shadow:var(--shadow-lg)}
+.vid-card .thumb{position:relative;aspect-ratio:16/9;background:var(--ink);overflow:hidden}
+.vid-card .thumb img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.vid-card:hover .thumb img{transform:scale(1.07)}
+.vid-card .play{position:absolute;inset:0;display:grid;place-items:center}
+.vid-card .play span{width:58px;height:58px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;
+  font-size:1.4rem;border:3px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.35);transition:transform .3s;animation:pulsePlay 2s ease-in-out infinite}
+.vid-card:hover .play span{transform:scale(1.15)}
+@keyframes pulsePlay{0%,100%{box-shadow:0 8px 20px rgba(0,0,0,.35),0 0 0 0 rgba(227,53,13,.5)}50%{box-shadow:0 8px 20px rgba(0,0,0,.35),0 0 0 14px rgba(227,53,13,0)}}
+.vid-card .vbody{padding:16px 18px 18px;display:flex;flex-direction:column;gap:5px;flex:1}
+.vid-card .tag{align-self:flex-start;background:var(--soft);border:2px solid var(--line);color:var(--ink);
+  font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:999px}
+.vid-card h3{font-size:1.12rem}
+.vid-card p{color:var(--muted);font-size:.93rem;flex:1}
+.vid-card a.go{font-family:'Baloo 2',cursive;font-weight:700;color:var(--red)}
+/* ---------- fangames ---------- */
+.fan-grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.fan-grid{grid-template-columns:repeat(2,1fr)}}
+.fan-card{background:#fff;border:3px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);
+  transition:transform .3s,box-shadow .3s;position:relative;overflow:hidden}
+.fan-card:hover{transform:translateY(-7px);box-shadow:var(--shadow-lg)}
+.fan-card .badge{display:inline-block;font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  padding:4px 12px;border-radius:999px;margin-bottom:10px}
+.badge.ok{background:#e2f7e4;color:#146c1e;border:2px solid #7cc487}
+.badge.dev{background:#fdeeda;color:#9a5b00;border:2px solid #f2b04e}
+.badge.classic{background:#e8ecff;color:var(--ink);border:2px solid #a9b8ec}
+.fan-card h3{font-size:1.3rem;margin-bottom:6px}
+.fan-card p{color:var(--muted);font-size:.95rem;margin-bottom:10px}
+.fan-card p b{color:var(--ink)}
+.fan-card .warn{background:#fff3f0;border:2px dashed var(--red);border-radius:12px;padding:10px 12px;color:#8f2a10;font-size:.9rem}
+.fan-card a.go{font-family:'Baloo 2',cursive;font-weight:700}
+.fan-note{margin-top:16px;text-align:center;color:var(--muted);font-size:.87rem}
+/* ---------- formatos / equipo ---------- */
+.fmt-grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:700px){.fmt-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1000px){.fmt-grid{grid-template-columns:repeat(3,1fr)}}
+.fmt-card{background:#fff;border:3px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);transition:transform .3s}
+.fmt-card:hover{transform:translateY(-6px) rotate(.6deg)}
+.fmt-card .when{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.fmt-card h3{font-size:1.18rem;margin:4px 0 6px}
+.fmt-card p{color:var(--muted);font-size:.93rem}
+.team-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media(min-width:700px){.team-grid{grid-template-columns:repeat(3,1fr)}}
+.team-card{background:linear-gradient(180deg,#fff,#f7faff);border:3px solid var(--line);border-radius:var(--r);
+  padding:20px 16px;text-align:center;box-shadow:var(--shadow);transition:transform .3s;perspective:600px}
+.team-card:hover{transform:translateY(-8px)}
+.team-card .sprite{height:96px;display:grid;place-items:center}
+.team-card .sprite img{height:84px;width:auto;image-rendering:pixelated;transition:transform .4s}
+.team-card:hover .sprite img{transform:scale(1.22) rotate(-4deg)}
+.team-card .no{font-size:.75rem;font-weight:800;color:var(--blue);letter-spacing:.1em}
+.team-card h3{font-size:1.25rem}
+.team-card .type{display:inline-block;background:var(--ink);color:#fff;font-size:.72rem;font-weight:800;
+  padding:3px 10px;border-radius:999px;margin:4px 0 8px}
+.team-card p{color:var(--muted);font-size:.9rem}
+/* ---------- test de equipo ---------- */
+.quiz-box{background:#fff;border:3px solid var(--ink);border-radius:26px;box-shadow:var(--shadow-lg);padding:26px 20px;max-width:760px;margin:0 auto}
+.quiz-progress{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
+.quiz-progress i{width:34px;height:10px;border-radius:99px;background:var(--line);transition:.3s}
+.quiz-progress i.on{background:var(--red)}
+.quiz-q{font-family:'Baloo 2',cursive;font-size:1.3rem;color:var(--ink);text-align:center;margin-bottom:16px}
+.quiz-opts{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:640px){.quiz-opts{grid-template-columns:1fr 1fr}}
+.quiz-opt{font-family:'Nunito',sans-serif;font-weight:800;font-size:.98rem;color:var(--ink);background:var(--soft);
+  border:3px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;text-align:left;transition:.22s}
+.quiz-opt:hover{border-color:var(--blue);background:#eaf3ff;transform:translateY(-3px)}
+.quiz-opt:active{transform:scale(.98)}
+.quiz-result{display:none;text-align:center}
+.quiz-result.show{display:block;animation:popIn .55s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+.result-team{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:18px 0}
+.result-team figure{width:29%;min-width:96px;background:var(--soft);border:2px solid var(--line);border-radius:16px;padding:10px 4px 8px}
+.result-team img{height:60px;width:auto;margin:0 auto;image-rendering:pixelated;animation:bounceP 1.7s ease-in-out infinite}
+.result-team figcaption{font-weight:800;font-size:.85rem;color:var(--ink);margin-top:4px}
+.quiz-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+/* ---------- carta del día ---------- */
+.card-day{display:grid;grid-template-columns:1fr;gap:22px;align-items:center;background:#fff;border:3px solid var(--yellow-d);
+  border-radius:26px;padding:24px;box-shadow:var(--shadow-lg)}
+@media(min-width:760px){.card-day{grid-template-columns:300px 1fr}}
+.card-day .cimg{perspective:800px}
+.card-day .cimg img{border-radius:14px;box-shadow:0 16px 34px rgba(0,0,0,.28);transition:transform .5s;margin:0 auto;max-height:420px;width:auto}
+.card-day:hover .cimg img{transform:rotateY(-11deg) rotateX(3deg) scale(1.03)}
+.price-row{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+.price{background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:10px 18px}
+.price .pl{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.price .pv{font-family:'Baloo 2',cursive;font-weight:800;font-size:1.35rem;color:var(--ink)}
+.price.psa .pv{color:var(--red)}
+/* ---------- datos + silueta ---------- */
+.fun-grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:820px){.fun-grid{grid-template-columns:1fr 1fr}}
+.fun-card{background:#fff;border:3px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow);text-align:center}
+.fun-card h3{font-size:1.3rem;margin-bottom:8px}
+.fact-box{background:var(--soft2);border:2px dashed var(--yellow-d);border-radius:14px;padding:18px;font-size:1.02rem;
+  min-height:118px;display:grid;place-items:center;margin-bottom:16px}
+.fact-box.swap{animation:popIn .45s cubic-bezier(.34,1.56,.64,1)}
+.sil-stage{background:radial-gradient(circle at 50% 38%,#ffe98a,#ffc93c 55%,#f5a623);border:3px solid var(--ink);
+  border-radius:18px;padding:18px 10px 12px;margin-bottom:14px}
+.sil-stage img{height:170px;width:auto;margin:0 auto;filter:brightness(0);transition:filter .7s ease;image-rendering:auto}
+.sil-stage img.revealed{filter:none;animation:popIn .5s cubic-bezier(.34,1.56,.64,1)}
+.sil-opts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.sil-opts button{font-family:'Baloo 2',cursive;font-weight:700;font-size:.98rem;padding:9px 18px;border-radius:999px;
+  border:3px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;transition:.2s}
+.sil-opts button:hover:not(:disabled){background:var(--yellow);transform:translateY(-2px)}
+.sil-opts button.right{background:#2fbf4f;color:#fff;border-color:#1e8a36}
+.sil-opts button.wrong{background:var(--red);color:#fff;border-color:var(--red-d)}
+.sil-opts button:disabled{opacity:.85;cursor:default}
+.sil-msg{min-height:26px;font-weight:800;color:var(--ink)}
+.sil-score{font-weight:800;color:var(--blue);font-size:.9rem}
+/* ---------- notas ---------- */
+.note-card{background:#fff;border:3px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
+  margin-bottom:16px;overflow:hidden;transition:box-shadow .3s}
+.note-card:hover{box-shadow:var(--shadow-lg)}
+.note-card summary{list-style:none;cursor:pointer;padding:20px 22px;display:flex;gap:16px;align-items:center}
+.note-card summary::-webkit-details-marker{display:none}
+.note-card summary .nimg{flex:none;width:74px;height:74px;border-radius:14px;object-fit:cover;border:2px solid var(--line);background:var(--soft)}
+.note-card summary .nsprite{flex:none;width:74px;height:74px;display:grid;place-items:center;background:var(--soft);border:2px solid var(--line);border-radius:14px}
+.note-card summary .nsprite img{height:58px;width:auto;image-rendering:pixelated;animation:bounceP 2s ease-in-out infinite}
+.note-card summary h3{font-size:1.12rem;flex:1}
+.note-card summary .plus{flex:none;width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;display:grid;
+  place-items:center;font-size:1.3rem;font-weight:800;transition:transform .35s}
+.note-card[open ] summary .plus{transform:rotate(45deg)}
+.note-body{padding:0 22px 22px;color:var(--txt)}
+.note-body h4{font-family:'Baloo 2',cursive;color:var(--ink);margin:14px 0 6px;font-size:1.05rem}
+.note-body p{margin-bottom:10px}
+.note-body .src{font-size:.82rem;color:var(--muted)}
+/* ---------- galería ---------- */
+.gal-grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:700px){.gal-grid{grid-template-columns:repeat(2,1fr)}}
+.gal-card{border-radius:var(--r);overflow:hidden;border:3px solid var(--line);box-shadow:var(--shadow);background:#fff;transition:transform .3s}
+.gal-card:hover{transform:translateY(-6px)}
+.gal-card img{width:100%;aspect-ratio:4/3.4;object-fit:cover;transition:transform .6s}
+.gal-card:hover img{transform:scale(1.05)}
+.gal-card figcaption{padding:14px 18px}
+.gal-card figcaption b{font-family:'Baloo 2',cursive;color:var(--ink);display:block;font-size:1.05rem}
+.gal-card figcaption span{color:var(--muted);font-size:.92rem}
+/* ---------- colab + footer ---------- */
+.colab{background:var(--ink);border-radius:26px;padding:34px 24px;text-align:center;color:#fff;box-shadow:var(--shadow-lg)}
+.colab h2{color:#fff;margin-bottom:8px}
+.colab p{color:#c9d8ff;max-width:640px;margin:0 auto 18px}
+.colab .mini{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin-top:20px;color:#dbe6ff;font-size:.92rem;font-weight:700}
+footer{margin-top:70px;background:var(--dark);color:#cfd6e4;padding:38px 0 30px}
+footer .fbrand{font-family:'Baloo 2',cursive;color:#fff;font-size:1.4rem;font-weight:800}
+footer .flinks{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 18px}
+footer .flinks a{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.16);color:#fff;font-weight:800;
+  font-size:.88rem;padding:8px 16px;border-radius:999px;transition:.25s}
+footer .flinks a:hover{background:var(--red);border-color:var(--red);transform:translateY(-2px)}
+footer p{font-size:.83rem;color:#9aa5bb;max-width:820px}
+footer .hash{color:var(--yellow);font-weight:800;font-size:1rem}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  html{scroll-behavior:auto}
+}
+</style>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#inicio" aria-label="Shiny htrluna, inicio">
+      <span class="pokeball" id="pokeball" title="¡Atrápalos ya!">
+        <span class="pb-top"></span><span class="pb-bottom"></span><span class="pb-band"></span><span class="pb-btn"></span>
+      </span>
+      Shiny htrluna
+    </a>
+    <nav class="menu" aria-label="Secciones">
+      <a href="#redes">Redes</a>
+      <a href="#isla-eevee">Isla Eevee</a>
+      <a href="#videos">Videos</a>
+      <a href="#fangames">Fangames</a>
+      <a href="#equipo">Mi equipo</a>
+      <a href="#test">Test</a>
+      <a href="#carta">Carta del día</a>
+      <a href="#notas">Notas</a>
+      <a href="#galeria">Galería</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ================= HERO ================= -->
+<section class="hero" id="inicio" style="padding-top:36px">
+  <div class="wrap hero-grid">
+    <div class="reveal in">
+      <h1>Shiny <span class="hl">htrluna</span> ✦</h1>
+      <p class="tag">Soy <b>Héctor Luna</b>, creador de contenido Pokémon en Monterrey, Nuevo León. Aquí vive todo el universo Pokémon: cartas TCG, anime, videojuegos, datos curiosos y coleccionismo.</p>
+      <p class="tag">Hago videos todos los días: abro sobres, persigo Master Sets carta por carta, corro carreras que se mueven con los comentarios de la comunidad y cuento los datos que nadie te había contado de tus Pokémon favoritos.</p>
+      <div class="chips">
+        <span class="chip">⭐ Creador desde 2013</span>
+        <span class="chip">🎴 Pokémon TCG · Master Sets</span>
+        <span class="chip">📅 Serie 151 diaria</span>
+        <span class="chip">📍 Monterrey, NL 🇲🇽</span>
+      </div>
+      <div class="hero-cta">
+        <a class="btn btn-red" href="https://www.youtube.com/@shinyhtrluna" target="_blank" rel="noopener">▶ Ver mis videos</a>
+        <a class="btn btn-ghost" href="#redes">Sígueme en mis redes</a>
+      </div>
+      <div class="parade" aria-label="Mi equipo Pokémon en pixeles">
+        <div class="p-title">✨ Mi equipo de siempre, en pixeles ✨</div>
+        <div class="parade-row">
+          <figure><img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/197.gif" alt="Umbreon en pixel animado"><figcaption>Umbreon</figcaption></figure>
+          <figure><img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/196.gif" alt="Espeon en pixel animado"><figcaption>Espeon</figcaption></figure>
+          <figure><img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/151.gif" alt="Mew en pixel animado"><figcaption>Mew</figcaption></figure>
+          <figure><img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/9.gif" alt="Blastoise en pixel animado"><figcaption>Blastoise</figcaption></figure>
+          <figure><img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/94.gif" alt="Gengar en pixel animado"><figcaption>Gengar</figcaption></figure>
+          <figure><img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/448.gif" alt="Lucario en pixel animado"><figcaption>Lucario</figcaption></figure>
+        </div>
+      </div>
+    </div>
+    <div class="hero-photo reveal in d1">
+      <span class="frame-star" style="top:-14px;left:-8px">⭐</span>
+      <span class="frame-star" style="bottom:8px;right:-10px;animation-delay:1.2s">✨</span>
+      <img class="main" src="img/hero.jpg" alt="Héctor Luna, creador de Shiny htrluna, en el rancho">
+    </div>
+  </div>
+</section>
+
+<!-- ================= STATS ================= -->
+<section id="cifras" style="padding-top:26px">
+  <div class="wrap">
+    <div class="stats-grid">
+      <div class="stat red reveal"><span class="ico">📸</span><div class="num" data-count="26993">0</div><div class="lbl">seguidores en Instagram</div></div>
+      <div class="stat blue reveal d1"><span class="ico">▶️</span><div class="num" data-count="2205">0</div><div class="lbl">suscriptores en YouTube</div></div>
+      <div class="stat yellow reveal d2"><span class="ico">👍</span><div class="num" data-count="11440">0</div><div class="lbl">seguidores en Facebook</div></div>
+      <div class="stat dark reveal d3"><span class="ico">🎵</span><div class="num" data-count="460">0</div><div class="lbl">seguidores en TikTok</div></div>
+    </div>
+    <p class="stats-note">Cifras de diciembre de 2026.</p>
+    <div class="views-band reveal">
+      <h3>🔥 En los últimos 28 días</h3>
+      <p class="sub">Estas son las visualizaciones que hemos tenido en cada red en los últimos 28 días (30 de noviembre al 27 de diciembre de 2026):</p>
+      <div class="views-grid">
+        <div class="view"><div class="num" data-count="2103583">0</div><div class="lbl">visualizaciones en Instagram</div></div>
+        <div class="view"><div class="num" data-count="124600">0</div><div class="lbl">visualizaciones en TikTok</div></div>
+        <div class="view"><div class="num" data-count="117633">0</div><div class="lbl">visualizaciones en YouTube</div></div>
+        <div class="view"><div class="num" data-count="35795">0</div><div class="lbl">visualizaciones en Facebook</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REDES ================= -->
+<section id="redes">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Redes</span>
+      <h2>Encuéntrame en todas partes 📲</h2>
+      <p>Cada red tiene su propio contenido: lo que sale en una no siempre sale en las demás. Sígueme en las cuatro y no te pierdes nada.</p>
+    </div>
+    <div class="net-grid">
+      <article class="net-card yt reveal">
+        <h3>▶️ YouTube</h3>
+        <div class="handle">@shinyhtrluna</div>
+        <p>La Serie 151 todos los días a las 11:00, videos largos de 100 datos a las 17:00 y Shorts de carreras, rankings y aperturas.</p>
+        <a class="go" href="https://www.youtube.com/@shinyhtrluna" target="_blank" rel="noopener">Suscribirme →</a>
+      </article>
+      <article class="net-card ig reveal d1">
+        <h3>📸 Instagram</h3>
+        <div class="handle">@shinyhtrluna</div>
+        <p>Reels, carruseles de cartas con precios, el Árbol Pokémon y la comunidad más activa. Aquí se decide mucho de lo que pasa en el canal.</p>
+        <a class="go" href="https://www.instagram.com/shinyhtrluna/" target="_blank" rel="noopener">Seguir →</a>
+      </article>
+      <article class="net-card tt reveal d2">
+        <h3>🎵 TikTok</h3>
+        <div class="handle">@shinyhtrluna1</div>
+        <p>235 videos de aperturas, datos rápidos y series cortas. Pokémon TCG directo y sin vueltas, como dice la bio: aperturas y datos.</p>
+        <a class="go" href="https://www.tiktok.com/@shinyhtrluna1" target="_blank" rel="noopener">Seguir →</a>
+      </article>
+      <article class="net-card fb reveal d3">
+        <h3>👍 Facebook</h3>
+        <div class="handle">Shiny htrluna1</div>
+        <p>La Carrera Pokémon edición Facebook corre solo con comentarios de ahí, el Secreto Pokémon de cada noche y los memes de debate.</p>
+        <a class="go" href="https://www.facebook.com/100084160111059" target="_blank" rel="noopener">Ir a la página →</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ISLA EEVEE ================= -->
+<section id="isla-eevee">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Serie en curso</span>
+      <h2>🏝️ Isla Eevee: ¡busca tu Eevee!</h2>
+      <p>100,000 Eevee están atrapados en una isla que se hunde. Tenemos 30 días para salvarlos a todos.</p>
+    </div>
+    <div class="eevee-box reveal">
+      <div class="eevee-count">
+        <div class="big">Eevee a salvo: <b>2,205</b> / 100,000</div>
+        <div class="progress" role="progressbar" aria-valuenow="2205" aria-valuemin="0" aria-valuemax="100000" aria-label="Eevee a salvo">
+          <div class="fill" id="eeveeFill" data-w="2.205"></div>
+        </div>
+        <div style="font-weight:800;color:var(--muted)">¡Nos faltan 97,795! Cada suscriptor nuevo cuenta. 💪</div>
+      </div>
+      <div class="eevee-row" aria-hidden="true">
+        <img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/133.gif" alt="">
+        <img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/134.gif" alt="">
+        <img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/135.gif" alt="">
+        <img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/136.gif" alt="">
+        <img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/196.gif" alt="">
+        <img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/197.gif" alt="">
+        <img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/470.gif" alt="">
+        <img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/471.gif" alt="">
+        <img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/700.gif" alt="">
+      </div>
+      <p class="eevee-txt">La dinámica es simple: <b>cada nuevo suscriptor en YouTube salva a un Eevee</b>. El Eevee rescatado cruza el puente a la zona segura y, <b>justo al cruzarlo, evoluciona</b> en la evolución que su salvador eligió en los comentarios. Cada día, 3 salvadores salen al azar en el siguiente video con su nombre, su Eevee y su evolución… y si tu comentario junta muchos likes, tu Eevee puede salir <b>SHINY</b>. ⭐</p>
+      <div style="text-align:center;margin-top:18px">
+        <a class="btn btn-red" href="https://www.youtube.com/@shinyhtrluna?sub_confirmation=1" target="_blank" rel="noopener">🔔 Suscríbete y salva un Eevee</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VIDEOS ================= -->
+<section id="videos">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Videos</span>
+      <h2>Videos para empezar 🎬</h2>
+      <p>Si es tu primera vez por aquí, estos videos son la puerta de entrada: la serie diaria, los largos de datos y los Shorts que la comunidad mueve con sus comentarios.</p>
+    </div>
+    <div class="vid-grid">
+      <article class="vid-card reveal">
+        <a class="thumb" href="https://www.youtube.com/playlist?list=PLT-YQrQXqnUU" target="_blank" rel="noopener" aria-label="Ver la lista completa de la Serie 151">
+          <img src="https://i.ytimg.com/vi/olGSgboIj4o/hqdefault.jpg" alt="Miniatura de la Serie 151" loading="lazy">
+          <span class="play"><span>▶</span></span>
+        </a>
+        <div class="vbody">
+          <span class="tag">Serie diaria</span>
+          <h3>Serie 151 — un Pokémon por día</h3>
+          <p>Los 151 Pokémon originales de Kanto, en orden de la Pokédex, uno diario con su dato más curioso. Cada episodio cierra anunciando el de mañana.</p>
+          <a class="go" href="https://www.youtube.com/playlist?list=PLT-YQrQXqnUU" target="_blank" rel="noopener">Ver la lista completa →</a>
+        </div>
+      </article>
+      <article class="vid-card reveal d1">
+        <a class="thumb" href="https://youtu.be/olGSgboIj4o" target="_blank" rel="noopener" aria-label="Ver 100 datos de Pokémon, Temporada 2">
+          <img src="https://i.ytimg.com/vi/olGSgboIj4o/hqdefault.jpg" alt="Miniatura de 100 datos de Pokémon Temporada 2" loading="lazy">
+          <span class="play"><span>▶</span></span>
+        </a>
+        <div class="vbody">
+          <span class="tag">Video largo</span>
+          <h3>100 datos de Pokémon — Temporada 2</h3>
+          <p>Cien datos verificados por temporada, de esos que te hacen decir «eso no lo sabía». ¿Cuántos te sabes tú?</p>
+          <a class="go" href="https://youtu.be/olGSgboIj4o" target="_blank" rel="noopener">Ver el video →</a>
+        </div>
+      </article>
+      <article class="vid-card reveal d2">
+        <a class="thumb" href="https://www.youtube.com/shorts/ZM779aRb4lE" target="_blank" rel="noopener" aria-label="Ver el Short de Gyarados shiny">
+          <img src="https://i.ytimg.com/vi/ZM779aRb4lE/hqdefault.jpg" alt="Miniatura del Short de Gyarados shiny" loading="lazy">
+          <span class="play"><span>▶</span></span>
+        </a>
+        <div class="vbody">
+          <span class="tag">Short</span>
+          <h3>Gyarados shiny</h3>
+          <p>El clásico Magikarp rojo: la historia del shiny más famoso de Johto.</p>
+          <a class="go" href="https://www.youtube.com/shorts/ZM779aRb4lE" target="_blank" rel="noopener">Ver el Short →</a>
+        </div>
+      </article>
+      <article class="vid-card reveal">
+        <a class="thumb" href="https://youtube.com/shorts/F29S88Z49-o" target="_blank" rel="noopener" aria-label="Ver el Short de Pokémon Arena">
+          <img src="https://i.ytimg.com/vi/F29S88Z49-o/hqdefault.jpg" alt="Miniatura del Short de Pokémon Arena" loading="lazy">
+          <span class="play"><span>▶</span></span>
+        </a>
+        <div class="vbody">
+          <span class="tag">Short</span>
+          <h3>Pokémon Arena</h3>
+          <p>Batallas rápidas entre Pokémon elegidos por la comunidad. ¿Quién gana?</p>
+          <a class="go" href="https://youtube.com/shorts/F29S88Z49-o" target="_blank" rel="noopener">Ver el Short →</a>
+        </div>
+      </article>
+      <article class="vid-card reveal d1">
+        <a class="thumb" href="https://www.youtube.com/shorts/qd3rAFEflPg" target="_blank" rel="noopener" aria-label="Ver el Short del Árbol Pokémon">
+          <img src="https://i.ytimg.com/vi/qd3rAFEflPg/hqdefault.jpg" alt="Miniatura del Short del Árbol Pokémon" loading="lazy">
+          <span class="play"><span>▶</span></span>
+        </a>
+        <div class="vbody">
+          <span class="tag">Comunidad</span>
+          <h3>Árbol Pokémon: 1 seguidor = 1 foquito</h3>
+          <p>Cada nuevo seguidor enciende un foquito y los 3 Pokémon más comentados se convierten en esferas del árbol.</p>
+          <a class="go" href="https://www.youtube.com/shorts/qd3rAFEflPg" target="_blank" rel="noopener">Ver el Short →</a>
+        </div>
+      </article>
+      <article class="vid-card reveal d2">
+        <div class="vbody" style="justify-content:center;text-align:center;align-items:center;padding:28px 18px">
+          <div style="font-size:2.6rem;animation:floaty 3s ease-in-out infinite">📺</div>
+          <h3>¿Quieres más?</h3>
+          <p>El canal completo: aperturas, carreras, rankings, fangames y datos todos los días.</p>
+          <a class="btn btn-red" href="https://www.youtube.com/@shinyhtrluna" target="_blank" rel="noopener">Ir al canal de YouTube</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FANGAMES ================= -->
+<section id="fangames">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Fangames</span>
+      <h2>🎮 Fangames: juegos hechos por fans</h2>
+      <p>«¿Cómo es posible que los juegos que hacen los fans de Pokémon sean mejores que los de Nintendo?» Esta es la casa de mi serie de fangames: aquí junto cada juego que reseño en video con su estado real y el link oficial para jugarlo o seguirlo. Nada de páginas falsas: solo los sitios de cada proyecto.</p>
+    </div>
+    <div class="fan-grid">
+      <article class="fan-card reveal">
+        <span class="badge ok">✅ Ya se puede jugar</span>
+        <h3>PokéSurvivor</h3>
+        <p>Un survivors estilo Vampire Survivors con Pokémon: tú te mueves, tu equipo ataca solo y hay que aguantar oleadas cada vez más grandes, con cooperativo en línea de hasta 4 jugadores. Es de <b>JPTER78</b> y ya lo reseñé en el canal.</p>
+        <p><b>Cómo se juega:</b> gratis y sin descargar nada, directo en el navegador de tu PC o celular. Su único sitio oficial es pokesurvivor.com; cualquier otra página que te lo venda o te pida pagar no es la del creador.</p>
+        <a class="go" href="https://pokesurvivor.com/en/" target="_blank" rel="noopener">Jugar gratis en el sitio oficial →</a>
+      </article>
+      <article class="fan-card reveal d1">
+        <span class="badge dev">🚧 En desarrollo</span>
+        <h3>FireRed Remaster <span style="font-size:.85rem;color:var(--muted)">de LIME6622</span></h3>
+        <p>Pokémon Rojo Fuego rehecho en 3D con el mundo y los gráficos de Let's Go: Kanto completo sin pantallas de carga, cámara libre y Pokémon que puedes montar y volar. Su creador, <b>LIME6622</b>, reescribió el código original de Game Boy Advance en Rust.</p>
+        <p class="warn">⚠️ <b>Estado real:</b> todavía <b>NO se puede descargar en ningún lado</b> y no tiene fecha de salida. Si una página te lo ofrece para descargar hoy, es <b>falsa</b>. El avance se sigue en los videos de su creador.</p>
+        <a class="go" href="https://www.youtube-nocookie.com/embed/mA_uVarLpVA" target="_blank" rel="noopener">Ver el tráiler del proyecto →</a>
+      </article>
+      <article class="fan-card reveal">
+        <span class="badge ok">✅ Ya se puede jugar</span>
+        <h3>Pokémon Insurgence</h3>
+        <p>Uno de los fangames más famosos: una región nueva, Torren, con una historia más oscura de cultos rivales, Pokémon Delta con tipos cambiados, Pokémon con armadura y bases secretas. Juego completo y terminado.</p>
+        <p><b>Cómo se juega:</b> descarga gratuita para Windows y Mac desde su sitio oficial. En celular solo se puede con métodos no oficiales, así que la ruta segura es la computadora.</p>
+        <a class="go" href="https://p-insurgence.com/" target="_blank" rel="noopener">Descargar en el sitio oficial →</a>
+      </article>
+      <article class="fan-card reveal d1">
+        <span class="badge classic">🏆 Clásico de la comunidad</span>
+        <h3>Pokémon Uranium</h3>
+        <p>La leyenda de los fangames: nueve años de desarrollo, la región tropical de Tandor, más de 150 Pokémon originales y un tipo nuevo, el Nuclear. Superó el millón y medio de descargas en su primera semana, en 2016.</p>
+        <p><b>Ojo con este:</b> tras los avisos de Nintendo, sus creadores retiraron la descarga oficial en 2016. Hoy la comunidad mantiene el proyecto desde pokemonuranium.org: entra ahí para la información y la versión cuidada por la comunidad, y desconfía de portales de descargas ajenos.</p>
+        <a class="go" href="https://www.pokemonuranium.org/" target="_blank" rel="noopener">Ir al sitio de la comunidad →</a>
+      </article>
+    </div>
+    <p class="fan-note">🎬 Cada semana hay video largo de fangames en YouTube: los nuevos, los que están por salir y dónde jugar cada uno. Y esto apenas empieza: vienen fangames de Naruto, Dragon Ball, One Piece, Zelda, Mario, Sonic y más.<br>Todos los fangames son proyectos hechos por fans, gratuitos y sin relación con Nintendo ni con las compañías dueñas de cada franquicia. Descarga siempre desde el sitio oficial de cada proyecto. Estado de los juegos verificado el 29 de diciembre de 2026.</p>
+  </div>
+</section>
+
+<!-- ================= QUÉ HAGO ================= -->
+<section id="que-hago">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Qué hago</span>
+      <h2>Mis formatos 📋</h2>
+      <p>Soy community manager y creador de contenido desde 2013, y Shiny htrluna es mi proyecto 100% Pokémon. Estos son los formatos que corren en el canal:</p>
+    </div>
+    <div class="fmt-grid">
+      <article class="fmt-card reveal"><div class="when">YouTube · todos los días 11:00</div><h3>📅 Serie 151</h3><p>Un Pokémon por día en orden de la Pokédex, del #001 al #151, con animación brillante y su dato más curioso en los primeros segundos.</p></article>
+      <article class="fmt-card reveal d1"><div class="when">YouTube · videos largos 17:00</div><h3>💯 100 datos de Pokémon</h3><p>Una temporada por video: cien datos verificados del anime, los videojuegos y las cartas, intercalados con la serie educativa para entrenadores nuevos.</p></article>
+      <article class="fmt-card reveal d2"><div class="when">Carruseles y videos</div><h3>🎴 Master Set TCG</h3><p>Expansiones completas carta por carta, estilo museo: cartas reales, números verificados y precios, en versión Raw y graduada PSA 10.</p></article>
+      <article class="fmt-card reveal"><div class="when">La comunidad decide</div><h3>🏁 Carreras Pokémon</h3><p>La Carrera de Cumpleaños, el Gran Premio Shiny estilo Mario Kart y la Carrera de Facebook: los corredores avanzan solo con los comentarios y votos de la gente.</p></article>
+      <article class="fmt-card reveal d1"><div class="when">Facebook · 21:00</div><h3>🕵️ Secreto Pokémon</h3><p>Una silueta sin revelar y la comunidad adivinando en comentarios; la revelación llega esa misma noche felicitando a los que acertaron.</p></article>
+      <article class="fmt-card reveal d2"><div class="when">Todos los días</div><h3>🏆 Rankings, memes y versus</h3><p>Top 5 y Top 10 con siluetas que no revelan al ganador, batallas versus entre Pokémon y memes de debate con pregunta concreta para la comunidad.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MI EQUIPO ================= -->
+<section id="equipo">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Mi equipo</span>
+      <h2>Mis Pokémon favoritos 💜</h2>
+      <p>Si tuviera que salir de viaje por todas las regiones con seis compañeros, serían estos. Mi equipo de siempre:</p>
+    </div>
+    <div class="team-grid">
+      <article class="team-card reveal">
+        <div class="sprite"><img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/197.gif" alt="Umbreon animado"></div>
+        <div class="no">N.º 197</div><h3>Umbreon</h3><span class="type">Siniestro</span>
+        <p>El líder del equipo. Sus anillos dorados brillan en la oscuridad cuando caza o algo lo emociona.</p>
+      </article>
+      <article class="team-card reveal d1">
+        <div class="sprite"><img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/196.gif" alt="Espeon animado"></div>
+        <div class="no">N.º 196</div><h3>Espeon</h3><span class="type">Psíquico</span>
+        <p>La otra mitad de las evoluciones de Eevee. La gema de su frente lee el aire y anticipa los movimientos del rival.</p>
+      </article>
+      <article class="team-card reveal d2">
+        <div class="sprite"><img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/151.gif" alt="Mew animado"></div>
+        <div class="no">N.º 151</div><h3>Mew</h3><span class="type">Psíquico</span>
+        <p>El ancestro de todos: su ADN contiene la información genética de cada Pokémon, y puede aprender cualquier movimiento.</p>
+      </article>
+      <article class="team-card reveal">
+        <div class="sprite"><img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/9.gif" alt="Blastoise animado"></div>
+        <div class="no">N.º 009</div><h3>Blastoise</h3><span class="type">Agua</span>
+        <p>El inicial con el que muchos empezamos. Sus cañones disparan chorros de agua con más fuerza que una manguera de bomberos.</p>
+      </article>
+      <article class="team-card reveal d1">
+        <div class="sprite"><img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/94.gif" alt="Gengar animado"></div>
+        <div class="no">N.º 094</div><h3>Gengar</h3><span class="type">Fantasma · Veneno</span>
+        <p>El bromista del equipo. Roba el calor a su alrededor: si de repente sientes frío en el cuarto, hay un Gengar cerca.</p>
+      </article>
+      <article class="team-card reveal d2">
+        <div class="sprite"><img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/448.gif" alt="Lucario animado"></div>
+        <div class="no">N.º 448</div><h3>Lucario</h3><span class="type">Lucha · Acero</span>
+        <p>El guardián. Lee el aura de todo ser vivo, así que sabe lo que piensas antes de que lo digas.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TEST ================= -->
+<section id="test">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Test interactivo</span>
+      <h2>🔮 ¿Cuál es tu equipo Pokémon?</h2>
+      <p>Contesta 5 preguntas rápidas y descubre el equipo de 6 Pokémon que va con tu vibra. Cada quien obtiene un equipo distinto: hazlo y compara con tus amigos.</p>
+    </div>
+    <div class="quiz-box reveal">
+      <div id="quizPlay">
+        <div class="quiz-progress" id="quizProg"></div>
+        <div class="quiz-q" id="quizQ"></div>
+        <div class="quiz-opts" id="quizOpts"></div>
+      </div>
+      <div class="quiz-result" id="quizResult">
+        <div style="font-size:2.2rem">🎉</div>
+        <h3 id="resTitle" style="font-size:1.5rem;margin:6px 0 4px"></h3>
+        <p id="resDesc" style="color:var(--muted);max-width:560px;margin:0 auto"></p>
+        <div class="result-team" id="resTeam"></div>
+        <div class="quiz-actions">
+          <button class="btn btn-yellow" id="copyTeam" type="button">📋 Copiar mi equipo</button>
+          <button class="btn btn-ghost" id="redoQuiz" type="button">🔄 Hacer el test otra vez</button>
+        </div>
+        <p id="copyMsg" style="font-weight:800;color:#146c1e;min-height:24px;margin-top:8px"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CARTA DEL DÍA ================= -->
+<section id="carta">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Master Set · Facebook</span>
+      <h2>🎴 La carta del día</h2>
+      <p>Del Master Set edición Facebook: el Base Set completo, carta por carta en orden, con precio real verificado. Martes, jueves y sábado a las 13:00 en la página de Facebook.</p>
+    </div>
+    <div class="card-day reveal">
+      <div class="cimg"><img src="img/carta-del-dia.jpg" alt="Carta Alakazam 1/102 del Base Set de Pokémon TCG" loading="lazy"></div>
+      <div>
+        <span class="badge ok" style="display:inline-block;font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 12px;border-radius:999px;background:#e2f7e4;color:#146c1e;border:2px solid #7cc487">29 de diciembre de 2026</span>
+        <h3 style="font-size:1.6rem;margin:8px 0 4px">Alakazam — Base Set 1/102</h3>
+        <p style="color:var(--muted)">Rare Holo, impresión Unlimited del Base Set de 1999: la primera carta de todo el set, el Pokémon psíquico con IQ de 5,000 y una cuchara para cada ocasión. La serie va en orden numérico: la que sigue es <b>Blastoise 2/102</b>.</p>
+        <div class="price-row">
+          <div class="price"><div class="pl">Raw (sin graduar)</div><div class="pv">$38.60 USD</div></div>
+          <div class="price psa"><div class="pl">PSA 10</div><div class="pv">$3,365.00 USD</div></div>
+        </div>
+        <p style="font-size:.85rem;color:var(--muted)">Precios verificados en PriceCharting (página «Alakazam #1 Pokemon Base Set»), consultados el 29 de diciembre de 2026.</p>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn btn-blue" href="https://facebook.com/100084160111059/posts/pfbid0GZReuRsiZmw2nGWTF9D62RASYQx83MfN8BvZejZ99XBXH2iDHUF7iCznWbQtbBiKl/" target="_blank" rel="noopener">Ver el post en Facebook →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DATOS + SILUETA ================= -->
+<section id="datos">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">A jugar</span>
+      <h2>Datos random y el juego de la silueta 🎲</h2>
+      <p>El corazón del canal: datos verificados del universo Pokémon. Pícale al botón, aprende uno nuevo y luego presume cuánto sabes con el juego de la silueta.</p>
+    </div>
+    <div class="fun-grid">
+      <div class="fun-card reveal">
+        <h3>🎲 Dato random</h3>
+        <p style="color:var(--muted);margin-bottom:14px">Uno nuevo cada vez que le picas. Todos salen de la historia real de la franquicia.</p>
+        <div class="fact-box" id="factBox">Rhydon fue el primer Pokémon que se diseñó en la historia: por eso su número interno en los primeros juegos es el 001, aunque en la Pokédex es el #112.</div>
+        <button class="btn btn-blue" id="factBtn" type="button">Dame otro dato 🎲</button>
+      </div>
+      <div class="fun-card reveal d1">
+        <h3>🕵️ ¿Quién es ese Pokémon?</h3>
+        <p style="color:var(--muted);margin-bottom:14px">El juego de mi formato Secreto Pokémon: mira la silueta y elige quién es.</p>
+        <div class="sil-stage"><img id="silImg" src="" alt="Silueta de un Pokémon por adivinar"></div>
+        <div class="sil-opts" id="silOpts"></div>
+        <div class="sil-msg" id="silMsg">¿Quién es ese Pokémon? 👀</div>
+        <div class="sil-score" id="silScore">Aciertos: 0 · Intentos: 0</div>
+        <button class="btn btn-yellow" id="silNext" type="button" style="margin-top:12px">Otro Pokémon →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NOTAS ================= -->
+<section id="notas">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Notas Pokémon</span>
+      <h2>Lo que explico en los videos, por escrito 📝</h2>
+      <p>Guías cortas e historias completas para entender mejor los shiny, las cartas y todo lo que rodea a la franquicia. Toca una nota para leerla aquí mismo.</p>
+    </div>
+
+    <details class="note-card reveal">
+      <summary>
+        <span class="nsprite"><img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/137.gif" alt="Porygon animado"></span>
+        <h3>¿Por qué Porygon desapareció del anime de Pokémon? La historia del episodio prohibido</h3>
+        <span class="plus">+</span>
+      </summary>
+      <div class="note-body">
+        <p>Porygon es uno de los Pokémon más curiosos de Kanto: fue creado por Silph S.A., está hecho de código de programación y puede viajar por el ciberespacio. En los videojuegos es una rareza querida, pero en el anime prácticamente desapareció. La razón no está en un capítulo cualquiera, sino en el episodio más polémico de toda la historia de Pokémon.</p>
+        <h4>Un episodio que solo se vio una vez</h4>
+        <p>El 16 de diciembre de 1997, a las 18:30, TV Tokyo emitió en Japón «Dennō Senshi Porygon», el episodio 38 de la primera temporada. En la historia, Ash y sus amigos descubren que el sistema de transferencia de Poké Balls de los Centros Pokémon está fallando, y se meten dentro de la máquina para encontrar el problema: el Equipo Rocket había robado un prototipo de Porygon para robar Pokémon desde dentro del sistema. Fue la primera y única emisión de ese capítulo en el mundo.</p>
+        <h4>El momento que lo cambió todo</h4>
+        <p>Cerca del minuto 20, Pikachu destruye unos misiles con su Impactrueno y la explosión llena casi toda la pantalla con destellos rojos y azules que parpadean muy rápido durante unos segundos. Esa noche, cientos de televidentes en Japón reportaron visión borrosa, dolor de cabeza, mareos y náuseas, y algunos sufrieron convulsiones. Según el informe de la Agencia contra Incendios de Japón, 685 personas fueron llevadas al hospital: 310 niños y 375 niñas. La prensa japonesa bautizó el incidente como el «Pokémon Shock».</p>
+        <h4>Las consecuencias: cuatro meses sin Pokémon</h4>
+        <p>El episodio fue retirado de inmediato y nunca volvió a emitirse en ningún país. El anime de Pokémon se suspendió en Japón durante cuatro meses y regresó hasta abril de 1998, ya con nuevas reglas para la televisión sobre el uso de luces intermitentes en pantalla. El golpe también llegó a Nintendo, cuyas acciones bajaron tras el incidente.</p>
+        <h4>¿Porygon tuvo la culpa?</h4>
+        <p>Aquí viene lo más injusto: el destello lo provocó Pikachu, no Porygon. Pero Porygon era el protagonista del episodio, y desde entonces no volvió a protagonizar un capítulo; su línea evolutiva quedó prácticamente fuera del anime principal. Un Pokémon creado en una computadora terminó castigado por el capítulo más famoso que casi nadie pudo volver a ver.</p>
+        <p>¿Ya conocías esta historia? Sígueme en Shiny htrluna para más notas, datos y secretos de todo el universo Pokémon: anime, videojuegos, cartas y películas.</p>
+        <p class="src">Fuentes verificadas (29 de diciembre de 2026): Wikipedia ES, «Dennō Senshi Porygon»; corroborado con Excélsior, El Tiempo y JustWatch Guides.</p>
+      </div>
+    </details>
+
+    <details class="note-card reveal">
+      <summary>
+        <img class="nimg" src="img/nota-shiny.jpg" alt="Arte de la nota sobre Pokémon shiny">
+        <h3>¿Qué es un Pokémon shiny?</h3>
+        <span class="plus">+</span>
+      </summary>
+      <div class="note-body">
+        <p>Un Pokémon shiny (variocolor) es la misma especie con una paleta de colores distinta y un brillo especial al aparecer. No es más fuerte: es pura rareza y colección.</p>
+        <p>En los juegos de la segunda a la quinta generación la probabilidad era de 1 entre 8,192; desde la sexta generación es de 1 entre 4,096. El más famoso es el Gyarados rojo del Lago de la Furia, el primer shiny que casi todos conocimos.</p>
+        <p>De ahí sale el nombre de este canal: <b>Shiny htrluna</b>, porque aquí todo se trata de encontrar lo raro, lo brillante y lo que casi nadie ha visto.</p>
+      </div>
+    </details>
+
+    <details class="note-card reveal">
+      <summary>
+        <img class="nimg" src="img/nota-masterset.jpg" alt="Charizard 4/102 del Base Set">
+        <h3>Pokémon TCG: ¿qué es un Master Set?</h3>
+        <span class="plus">+</span>
+      </summary>
+      <div class="note-body">
+        <p>El Pokémon Trading Card Game (TCG) lleva publicándose desde 1996 en Japón. Un Master Set es la colección completa de una expansión: cada carta del set, incluyendo sus variantes holográficas y reversas.</p>
+        <p>En mis carruseles de Master Set presento cada expansión como un museo: cartas reales una por una, número verificado y precio, primero en versión Raw (sin graduar) y luego en PSA 10, la calificación perfecta de conservación.</p>
+        <p>La carta de la foto es la joya del Base Set de 1999: Charizard 4/102, la carta con la que medio mundo empezó a coleccionar.</p>
+      </div>
+    </details>
+
+    <details class="note-card reveal">
+      <summary>
+        <span class="nsprite"><img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/151.gif" alt="Mew animado"></span>
+        <h3>Todo el universo Pokémon</h3>
+        <span class="plus">+</span>
+      </summary>
+      <div class="note-body">
+        <p>Pokémon nació en 1996 como un videojuego de Game Boy creado por Satoshi Tajiri, inspirado en su pasatiempo de niño: coleccionar insectos. Hoy es la franquicia de entretenimiento con mayores ingresos de la historia.</p>
+        <p>El universo completo incluye los videojuegos principales y spin-offs, el anime (más de 1,200 episodios), las películas, el juego de cartas TCG, el manga y un océano de coleccionismo: peluches, figuras y mercancía oficial como la de los Pokémon Center de Japón.</p>
+        <p>Eso es justo lo que cubre este canal: todo Pokémon, sin quedarnos en una sola esquina de la franquicia.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ================= GALERÍA ================= -->
+<section id="galeria">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Galería</span>
+      <h2>Pokémon en el mundo real 🌎</h2>
+      <p>Mis fotos de viaje con invitados especiales: en cada lugar aparece el Pokémon que pertenece a esa región. Fotos completas, tal como se tomaron, con calidad profesional.</p>
+    </div>
+    <div class="gal-grid">
+      <figure class="gal-card reveal">
+        <img src="img/galeria-1.jpg" alt="Ruinas con Gengar asomándose y Umbreon en la grava" loading="lazy">
+        <figcaption><b>Las ruinas — Gengar y Umbreon</b><span>Gengar se asoma desde el hueco de la pared en ruinas y Umbreon espera en la grava: el equipo perfecto para explorar un lugar abandonado.</span></figcaption>
+      </figure>
+      <figure class="gal-card reveal d1">
+        <img src="img/galeria-2.jpg" alt="Rancho con Miltank y Tauros entre las vacas" loading="lazy">
+        <figcaption><b>El rancho — Miltank y Tauros</b><span>Entre el ganado del rancho se colaron dos Miltank y un Tauros, como si siempre hubieran vivido ahí.</span></figcaption>
+      </figure>
+      <figure class="gal-card reveal">
+        <img src="img/galeria-3.jpg" alt="Bar de noche con Espeon sentado sobre la barra" loading="lazy">
+        <figcaption><b>El bar — Espeon</b><span>Espeon, elegante como siempre, se sentó sobre la barra a acompañar la noche.</span></figcaption>
+      </figure>
+      <figure class="gal-card reveal d1">
+        <img src="img/galeria-4.jpg" alt="Playa con Blastoise saliendo del mar y un Wingull en el cielo" loading="lazy">
+        <figcaption><b>La playa — Blastoise y Wingull</b><span>Blastoise saliendo del mar turquesa y un Wingull cruzando el cielo: la costa es territorio de los tipo Agua.</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COLAB ================= -->
+<section id="colab">
+  <div class="wrap">
+    <div class="colab reveal">
+      <h2>¿Marca, tienda o evento? Trabajemos juntos. 🤝</h2>
+      <p>Soy creador de contenido y community manager desde 2013. Mi comunidad vive en YouTube, Instagram, TikTok y Facebook, y los formatos de Shiny htrluna —series diarias, carreras con votos y aperturas de TCG— están hechos para que la gente comente, comparta y regrese. Para colaboraciones y patrocinios, escríbeme por mensaje directo en Instagram.</p>
+      <a class="btn btn-yellow" href="https://www.instagram.com/shinyhtrluna/" target="_blank" rel="noopener">Escríbeme por Instagram</a>
+      <div class="mini">
+        <span>🗓️ Desde 2013 creando contenido y manejando comunidades</span>
+        <span>📱 4 redes activas con contenido propio en cada una</span>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fbrand">Shiny htrluna</div>
+    <div class="flinks">
+      <a href="https://www.instagram.com/shinyhtrluna/" target="_blank" rel="noopener">📸 Instagram</a>
+      <a href="https://www.tiktok.com/@shinyhtrluna1" target="_blank" rel="noopener">🎵 TikTok</a>
+      <a href="https://www.youtube.com/@shinyhtrluna" target="_blank" rel="noopener">▶️ YouTube</a>
+      <a href="https://www.facebook.com/100084160111059" target="_blank" rel="noopener">👍 Facebook</a>
+    </div>
+    <p class="hash">#ShinyHtrluna</p>
+    <p>Shiny htrluna · Héctor Luna · Monterrey, Nuevo León, México.</p>
+    <p>Página de fans sin afiliación oficial. Pokémon, los nombres de los personajes y el Pokémon Trading Card Game son marcas de Nintendo, Creatures Inc. y GAME FREAK inc. El arte de los Pokémon mostrado pertenece a sus respectivos propietarios.</p>
+  </div>
+</footer>
+
+<script>
+/* ---------- Pokébola del header ---------- */
+(function(){
+  var pb = document.getElementById('pokeball');
+  pb.addEventListener('click', function(){ pb.classList.toggle('open'); });
+})();
+
+/* ---------- Reveal al hacer scroll ---------- */
+(function(){
+  var els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) { els.forEach(function(e){ e.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, { threshold: .12 });
+  els.forEach(function(e){ io.observe(e); });
+})();
+
+/* ---------- Contadores animados ---------- */
+(function(){
+  function fmt(n){ return n.toLocaleString('es-MX'); }
+  function countUp(el){
+    var target = parseInt(el.getAttribute('data-count'), 10), t0 = null, dur = 1600;
+    function step(ts){
+      if (!t0) t0 = ts;
+      var p = Math.min((ts - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(Math.round(target * e));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  var nums = document.querySelectorAll('[data-count]');
+  if (!('IntersectionObserver' in window)) { nums.forEach(countUp); return; }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if (en.isIntersecting) { countUp(en.target); io.unobserve(en.target); } });
+  }, { threshold: .4 });
+  nums.forEach(function(n){ io.observe(n); });
+})();
+
+/* ---------- Barra de Isla Eevee ---------- */
+(function(){
+  var fill = document.getElementById('eeveeFill');
+  if (!fill) return;
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) { fill.style.width = fill.getAttribute('data-w') + '%'; io.disconnect(); }
+    });
+  }, { threshold: .4 });
+  io.observe(fill);
+})();
+
+/* ---------- Dato random ---------- */
+(function(){
+  var facts = [
+    "Rhydon fue el primer Pokémon que se diseñó en la historia: por eso su número interno en los primeros juegos es el 001, aunque en la Pokédex es el #112.",
+    "«Pokémon» es la contracción de «Pocket Monsters»: monstruos de bolsillo.",
+    "El nombre de Pikachu mezcla «pika», el sonido de una chispa eléctrica en japonés, con «chu», el sonido que hacen los ratones.",
+    "Mew entró a escondidas en Pokémon Rojo y Verde: el programador Shigeki Morimoto lo agregó casi al final del desarrollo, en un espacio libre del cartucho, y casi nadie del equipo lo sabía.",
+    "Antes de Pikachu, Clefairy estuvo a punto de ser la mascota oficial de Pokémon.",
+    "Ash Ketchum se llama Satoshi en Japón, en honor a Satoshi Tajiri, el creador de Pokémon.",
+    "Hoy existen 1,025 especies de Pokémon registradas en la Pokédex nacional.",
+    "Wailord es el Pokémon más grande de todos: mide 14.5 metros de largo.",
+    "La carta Pokémon más cara jamás vendida es la Pikachu Illustrator: cambió de manos por 5.275 millones de dólares.",
+    "Pokémon es la franquicia de entretenimiento con mayores ingresos de la historia, por encima de cualquier saga de cine o videojuegos.",
+    "Según la Pokédex, un Magikarp que vive muchos años puede saltar una montaña entera usando Salpicadura.",
+    "En los juegos originales, cazar un shiny era una probabilidad de 1 entre 8,192; desde la sexta generación es de 1 entre 4,096."
+  ];
+  var box = document.getElementById('factBox'), btn = document.getElementById('factBtn');
+  var last = 0, bag = [];
+  function nextFact(){
+    if (!bag.length){
+      bag = facts.map(function(_, i){ return i; });
+      for (var i = bag.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
+      if (bag[bag.length - 1] === last) bag.unshift(bag.pop());
+    }
+    last = bag.pop();
+    box.textContent = facts[last];
+    box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap');
+  }
+  btn.addEventListener('click', nextFact);
+})();
+
+/* ---------- ¿Quién es ese Pokémon? ---------- */
+(function(){
+  var ART = 'https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/official-artwork/';
+  var pool = [
+    { name: 'Pikachu', id: 25 }, { name: 'Charizard', id: 6 }, { name: 'Eevee', id: 133 },
+    { name: 'Snorlax', id: 143 }, { name: 'Gengar', id: 94 }, { name: 'Mew', id: 151 },
+    { name: 'Umbreon', id: 197 }, { name: 'Lucario', id: 448 }
+  ];
+  var img = document.getElementById('silImg'), optsEl = document.getElementById('silOpts'),
+      msgEl = document.getElementById('silMsg'), scoreEl = document.getElementById('silScore'),
+      nextBtn = document.getElementById('silNext');
+  var current = -1, answered = false, hits = 0, tries = 0;
+  function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function round(){
+    var pick;
+    do { pick = Math.floor(Math.random() * pool.length); } while (pick === current);
+    current = pick; answered = false;
+    var target = pool[pick];
+    img.classList.remove('revealed');
+    img.src = ART + target.id + '.png';
+    img.alt = 'Silueta de un Pokémon por adivinar';
+    var others = shuffle(pool.filter(function(_, i){ return i !== pick; }).slice()).slice(0, 2);
+    var choices = shuffle([target].concat(others));
+    optsEl.innerHTML = '';
+    choices.forEach(function(c){
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = c.name;
+      b.addEventListener('click', function(){
+        if (answered) return;
+        answered = true; tries++;
+        var btns = optsEl.querySelectorAll('button');
+        btns.forEach(function(x){ x.disabled = true; if (x.textContent === target.name) x.classList.add('right'); });
+        img.classList.add('revealed');
+        img.alt = target.name;
+        if (c.name === target.name) { hits++; msgEl.textContent = '🎉 ¡Sí! Es ' + target.name + '. ¡Bien hecho, entrenador!'; }
+        else { b.classList.add('wrong'); msgEl.textContent = '❌ ¡Casi! Era ' + target.name + '. La próxima es tuya.'; }
+        scoreEl.textContent = 'Aciertos: ' + hits + ' · Intentos: ' + tries;
+      });
+      optsEl.appendChild(b);
+    });
+    msgEl.textContent = '¿Quién es ese Pokémon? 👀';
+  }
+  nextBtn.addEventListener('click', round);
+  round();
+})();
+
+/* ---------- Test: ¿Cuál es tu equipo Pokémon? ---------- */
+(function(){
+  var ANIM = 'https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/';
+  var PROFILES = {
+    fuego: { title: '🔥 Equipo Aventurero Ígneo', desc: 'Pura energía y corazón: tu equipo entra a cada batalla como si fuera la final del campeonato. Nunca se rinde y siempre va de frente.',
+      pool: [[6,'Charizard'],[59,'Arcanine'],[157,'Typhlosion'],[257,'Blaziken'],[392,'Infernape'],[78,'Rapidash'],[38,'Ninetales'],[136,'Flareon'],[229,'Houndoom'],[323,'Camerupt']] },
+    agua: { title: '🌊 Equipo Chill de la Costa', desc: 'Relax total, pero con fuerza de maremoto: tu equipo fluye con calma y cuando ataca, arrasa. La playa es su casa y la paciencia su arma.',
+      pool: [[9,'Blastoise'],[131,'Lapras'],[134,'Vaporeon'],[350,'Milotic'],[130,'Gyarados'],[80,'Slowbro'],[186,'Politoed'],[260,'Swampert'],[395,'Empoleon'],[503,'Samurott']] },
+    planta: { title: '🌿 Equipo Guardián del Bosque', desc: 'Naturaleza y buena vibra: tu equipo crece paso a paso, se apoya en equipo y florece justo cuando más importa. Imparable a largo plazo.',
+      pool: [[3,'Venusaur'],[470,'Leafeon'],[389,'Torterra'],[254,'Sceptile'],[154,'Meganium'],[407,'Roserade'],[497,'Serperior'],[272,'Ludicolo'],[286,'Breloom'],[45,'Vileplume']] },
+    electro: { title: '⚡ Equipo Alta Tensión', desc: 'Velocidad, risas y chispas por todos lados: tu equipo es el alma de la fiesta y el más rápido del campo. Nadie los ve venir.',
+      pool: [[25,'Pikachu'],[135,'Jolteon'],[26,'Raichu'],[466,'Electivire'],[405,'Luxray'],[181,'Ampharos'],[596,'Galvantula'],[523,'Zebstrika'],[462,'Magnezone'],[604,'Eelektross']] },
+    sombra: { title: '🌙 Equipo Misterio Nocturno', desc: 'Estilo, misterio y un toque travieso: tu equipo se mueve entre sombras, lee la mente del rival y aparece justo donde nadie lo espera.',
+      pool: [[94,'Gengar'],[197,'Umbreon'],[196,'Espeon'],[65,'Alakazam'],[282,'Gardevoir'],[359,'Absol'],[609,'Chandelure'],[429,'Mismagius'],[430,'Honchkrow'],[92,'Gastly']] },
+    acero: { title: '🛡️ Equipo Estratega Legendario', desc: 'Cerebro antes que fuerza bruta: tu equipo planea tres movimientos por adelantado y está lleno de pesos pesados. Jugar contra ti es jugar ajedrez.',
+      pool: [[376,'Metagross'],[149,'Dragonite'],[445,'Garchomp'],[448,'Lucario'],[373,'Salamence'],[248,'Tyranitar'],[212,'Scizor'],[462,'Magnezone'],[65,'Alakazam'],[121,'Starmie']] }
+  };
+  var QUESTIONS = [
+    { q: '1. Tu sábado perfecto es…', opts: [
+      { t: '🏃 Salir de aventura: cerro, bici o lo que se arme', s: { fuego: 2, electro: 1 } },
+      { t: '🏖️ Playa o alberca, sin prisa de nada', s: { agua: 2, planta: 1 } },
+      { t: '🌌 Plan nocturno: cine, juegos o salir con la banda', s: { sombra: 2, electro: 1 } },
+      { t: '♟️ Quedarme a dominar un juego de estrategia o armar algo', s: { acero: 2, planta: 1 } } ] },
+    { q: '2. ¿Qué colores dominan tu ropa y tu cuarto?', opts: [
+      { t: '🔴 Rojos, naranjas y colores que gritan', s: { fuego: 2 } },
+      { t: '🔵 Azules y tonos frescos', s: { agua: 2 } },
+      { t: '🟢 Verdes y colores de la naturaleza', s: { planta: 2 } },
+      { t: '⚫ Negros, morados o plateados con estilo', s: { sombra: 1, acero: 1 } } ] },
+    { q: '3. Elige tu lugar favorito:', opts: [
+      { t: '🌋 Un volcán o el desierto al atardecer', s: { fuego: 2 } },
+      { t: '🌊 El mar, un lago o un río tranquilo', s: { agua: 2 } },
+      { t: '🌲 Un bosque enorme lleno de vida', s: { planta: 2 } },
+      { t: '🏙️ Una ciudad futurista llena de luces', s: { electro: 1, acero: 1 } } ] },
+    { q: '4. Tu plan ideal con amigos es…', opts: [
+      { t: '⚽ Echar la reta o competir en algo', s: { fuego: 1, electro: 1 } },
+      { t: '🎲 Torneo de videojuegos o juegos de mesa, a ganar', s: { acero: 2 } },
+      { t: '🎉 Fiesta con música y energía a tope', s: { electro: 2 } },
+      { t: '🔥 Fogata, historias de miedo y risas hasta tarde', s: { sombra: 2 } } ] },
+    { q: '5. Como compañero de equipo, tú eres…', opts: [
+      { t: '💪 El líder que motiva a todos', s: { fuego: 1, acero: 1 } },
+      { t: '🧘 El tranquilo que mantiene la calma', s: { agua: 2 } },
+      { t: '😜 El bromista que siempre saca la risa', s: { electro: 1, sombra: 1 } },
+      { t: '🧠 El que cuida a todos y piensa en el grupo', s: { planta: 1, agua: 1 } } ] }
+  ];
+  var step = 0, scores = {}, lastTeam = null, lastProfile = null;
+  var progEl = document.getElementById('quizProg'), qEl = document.getElementById('quizQ'),
+      optsEl = document.getElementById('quizOpts'), playEl = document.getElementById('quizPlay'),
+      resEl = document.getElementById('quizResult');
+  function resetScores(){ scores = { fuego: 0, agua: 0, planta: 0, electro: 0, sombra: 0, acero: 0 }; }
+  function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function renderQ(){
+    progEl.innerHTML = '';
+    QUESTIONS.forEach(function(_, i){ var d = document.createElement('i'); if (i < step) d.className = 'on'; progEl.appendChild(d); });
+    var cur = QUESTIONS[step];
+    qEl.textContent = cur.q;
+    optsEl.innerHTML = '';
+    cur.opts.forEach(function(o){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'quiz-opt'; b.textContent = o.t;
+      b.addEventListener('click', function(){
+        Object.keys(o.s).forEach(function(k){ scores[k] += o.s[k]; });
+        step++;
+        if (step < QUESTIONS.length) renderQ(); else showResult();
+      });
+      optsEl.appendChild(b);
+    });
+  }
+  function showResult(){
+    var best = null, bestScore = -1;
+    Object.keys(scores).forEach(function(k){ if (scores[k] > bestScore) { bestScore = scores[k]; best = k; } });
+    /* toque random entre perfiles empatados o cercanos */
+    var close = Object.keys(scores).filter(function(k){ return scores[k] >= bestScore - 1; });
+    if (close.length > 1 && Math.random() < .45) best = close[Math.floor(Math.random() * close.length)];
+    lastProfile = PROFILES[best];
+    lastTeam = shuffle(PROFILES[best].pool.slice()).slice(0, 6);
+    document.getElementById('resTitle').textContent = lastProfile.title;
+    document.getElementById('resDesc').textContent = lastProfile.desc;
+    var teamEl = document.getElementById('resTeam');
+    teamEl.innerHTML = '';
+    lastTeam.forEach(function(p, i){
+      var f = document.createElement('figure');
+      var im = document.createElement('img');
+      im.src = ANIM + p[0] + '.gif'; im.alt = p[1]; im.style.animationDelay = (i * .15) + 's';
+      var cap = document.createElement('figcaption'); cap.textContent = p[1];
+      f.appendChild(im); f.appendChild(cap);
+      teamEl.appendChild(f);
+    });
+    document.getElementById('copyMsg').textContent = '';
+    playEl.style.display = 'none';
+    resEl.classList.add('show');
+    resEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  document.getElementById('redoQuiz').addEventListener('click', function(){
+    step = 0; resetScores();
+    resEl.classList.remove('show');
+    playEl.style.display = '';
+    renderQ();
+  });
+  document.getElementById('copyTeam').addEventListener('click', function(){
+    if (!lastTeam) return;
+    var names = lastTeam.map(function(p){ return p[1]; }).join(', ');
+    var text = '🔮 Mi equipo Pokémon según el test de Shiny htrluna: ' + names + '. ' +
+      lastProfile.title + ' — ' + lastProfile.desc + ' Haz el test tú también 👉 ' + location.href.split('#')[0] + '#test';
+    function done(){ document.getElementById('copyMsg').textContent = '✅ ¡Equipo copiado! Pégalo donde quieras y presume. 😎'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { document.getElementById('copyMsg').textContent = text; }
+      document.body.removeChild(ta);
+    }
+  });
+  resetScores();
+  renderQ();
+})();
+</script>
+</body>
+</html>
