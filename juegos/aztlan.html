@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AZTLÁN · Demo Fase 1 · Shiny htrluna</title>
+<meta name="description" content="AZTLÁN: el juego estilo Game Boy inspirado en México de Shiny htrluna. Explora Pueblo Nopal, elige tu criatura inicial y captura las 15 de la Fase 1.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{--ink:#10131a;--red:#e3350d;--yellow:#ffcb05;--blue:#2a75bb}
+  body{font-family:'Nunito',sans-serif;color:#eef1ff;min-height:100vh;
+    background:radial-gradient(1000px 600px at 80% -10%,#23356e 0%,transparent 60%),
+               radial-gradient(800px 500px at 10% 110%,#3d1d5e 0%,transparent 55%),
+               linear-gradient(180deg,#070a18,#0b1026 40%,#070a18);
+    display:flex;flex-direction:column;align-items:center;padding:18px 12px 40px}
+  header{text-align:center;max-width:560px}
+  .back{display:inline-block;color:#aeb9e8;text-decoration:none;font-weight:800;font-size:.9rem;margin-bottom:8px}
+  .back:hover{color:#fff}
+  h1{font-family:'Press Start 2P',monospace;font-size:clamp(1.4rem,6vw,2.1rem);color:var(--yellow);
+     text-shadow:3px 3px 0 #b8860b,6px 6px 0 rgba(0,0,0,.45);letter-spacing:2px}
+  .sub{color:#c6cdf2;margin:10px 0 4px;font-weight:700}
+  .demo-tag{display:inline-block;background:var(--red);color:#fff;font-family:'Press Start 2P',monospace;
+     font-size:.55rem;padding:6px 10px;border-radius:6px;margin-top:6px;letter-spacing:1px}
+  /* ===== Consola estilo Game Boy ===== */
+  .console{margin-top:18px;background:linear-gradient(180deg,#c9c2b4,#a89f8d);border-radius:14px 14px 44px 14px;
+     padding:20px 20px 14px;box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 2px 0 #fff8;max-width:520px;width:100%}
+  .screen-bezel{background:#2b2f36;border-radius:10px 10px 34px 10px;padding:16px 14px 10px}
+  .screen-bezel .led{display:flex;align-items:center;gap:6px;color:#9aa3ad;font-size:.55rem;
+     font-family:'Press Start 2P',monospace;margin-bottom:8px}
+  .led i{width:8px;height:8px;border-radius:50%;background:#e3350d;display:inline-block;box-shadow:0 0 6px #e3350d}
+  canvas#game{width:100%;height:auto;display:block;background:#9bbc0f;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:2px}
+  .brand{text-align:center;color:#55504a;font-family:'Press Start 2P',monospace;font-size:.6rem;margin:12px 0 2px;letter-spacing:1px}
+  .controls{display:flex;justify-content:space-between;align-items:center;padding:10px 6px 4px;user-select:none}
+  .dpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px)}
+  .dpad button{background:#2b2f36;color:#cfd4da;border:none;font-size:1rem;cursor:pointer;touch-action:none}
+  .dpad .up{grid-area:1/2;border-radius:6px 6px 0 0}
+  .dpad .left{grid-area:2/1;border-radius:6px 0 0 6px}
+  .dpad .mid{grid-area:2/2;background:#23272e}
+  .dpad .right{grid-area:2/3;border-radius:0 6px 6px 0}
+  .dpad .down{grid-area:3/2;border-radius:0 0 6px 6px}
+  .dpad button:active{background:#454b54}
+  .ab{display:flex;gap:14px;transform:rotate(-14deg)}
+  .ab .wrapbtn{text-align:center}
+  .ab button{width:52px;height:52px;border-radius:50%;border:none;background:#a51f5d;color:#ffd7ea;
+     font-family:'Press Start 2P',monospace;font-size:.8rem;cursor:pointer;box-shadow:0 4px 0 #6d123c;touch-action:none}
+  .ab button:active{transform:translateY(3px);box-shadow:0 1px 0 #6d123c}
+  .ab span{display:block;margin-top:6px;color:#55504a;font-family:'Press Start 2P',monospace;font-size:.5rem}
+  /* ===== Panel bajo la consola ===== */
+  .panel{max-width:520px;width:100%;margin-top:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+     border-radius:14px;padding:14px 16px;text-align:center}
+  .panel .count{font-family:'Press Start 2P',monospace;font-size:.7rem;color:var(--yellow);margin-bottom:12px;line-height:1.7}
+  .panel .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .pbtn{font-family:'Baloo 2',cursive;font-weight:800;font-size:.95rem;border:none;border-radius:999px;
+     padding:9px 18px;cursor:pointer;color:#10131a;background:var(--yellow);box-shadow:0 4px 0 #b8860b}
+  .pbtn:active{transform:translateY(3px);box-shadow:none}
+  .pbtn.blue{background:#7ec3ff;box-shadow:0 4px 0 #2a75bb;color:#08263f}
+  .pbtn.red{background:#ff8a75;box-shadow:0 4px 0 #b3351f}
+  .help{max-width:520px;color:#9aa5d6;font-size:.85rem;text-align:center;margin-top:14px;line-height:1.55}
+  .help b{color:#dfe5ff}
+  /* ===== Dex overlay ===== */
+  .dex-overlay{position:fixed;inset:0;background:rgba(4,6,16,.82);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+  .dex-overlay.open{display:flex}
+  .dex-box{background:#9bbc0f;border:4px solid #0f380f;border-radius:10px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:18px}
+  .dex-box h2{font-family:'Press Start 2P',monospace;color:#0f380f;font-size:.95rem;text-align:center;margin-bottom:6px}
+  .dex-box .dexsub{font-family:'Press Start 2P',monospace;color:#306230;font-size:.55rem;text-align:center;margin-bottom:14px;line-height:1.8}
+  .dex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+  .dex-cell{background:#8bac0f;border:3px solid #0f380f;border-radius:8px;padding:8px 4px;text-align:center}
+  .dex-cell canvas{width:56px;height:48px;image-rendering:pixelated}
+  .dex-cell .nm{font-family:'Press Start 2P',monospace;font-size:.5rem;color:#0f380f;margin-top:5px;line-height:1.5;word-break:break-word}
+  .dex-cell .tp{font-size:.62rem;color:#1d421d;font-weight:800}
+  .dex-cell.unknown{opacity:.55}
+  .dex-close{display:block;margin:16px auto 0}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../index.html">← Volver a Shiny htrluna</a>
+  <h1>AZTLÁN</h1>
+  <p class="sub">El juego estilo Game Boy inspirado en México. Explora <b>Pueblo Nopal</b>, elige a tu primera criatura con el <b>Profesor Agave</b> y captura en el pasto alto. ¡El Equipo Eclipse quiere apagar el sol!</p>
+  <span class="demo-tag">DEMO · FASE 1 · 15 CRIATURAS</span>
+</header>
+
+<div class="console">
+  <div class="screen-bezel">
+    <div class="led"><i></i> POWER</div>
+    <canvas id="game" width="160" height="144"></canvas>
+  </div>
+  <div class="brand">AZTLÁN · SHINY HTRLUNA</div>
+  <div class="controls">
+    <div class="dpad">
+      <button class="up" data-dir="up" aria-label="Arriba">▲</button>
+      <button class="left" data-dir="left" aria-label="Izquierda">◀</button>
+      <div class="mid"></div>
+      <button class="right" data-dir="right" aria-label="Derecha">▶</button>
+      <button class="down" data-dir="down" aria-label="Abajo">▼</button>
+    </div>
+    <div class="ab">
+      <div class="wrapbtn"><button id="btnB" aria-label="Botón B">B</button><span>B</span></div>
+      <div class="wrapbtn"><button id="btnA" aria-label="Botón A">A</button><span>A</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="count" id="hudCount">CAPTURADAS: 0 / 15</div>
+  <div class="row">
+    <button class="pbtn blue" id="btnDex" type="button">📖 Ver mi Dex</button>
+    <button class="pbtn red" id="btnErase" type="button">🗑️ Borrar partida</button>
+  </div>
+</div>
+
+<p class="help">
+  <b>Cómo jugar:</b> muévete con las flechas, WASD o la cruceta. El botón <b>A</b> (o Z / Enter) habla, lee letreros y confirma; el <b>B</b> (o X) cancela.
+  Camina por el <b>pasto alto</b> para encontrar criaturas salvajes: pelea con <b>LUCHAR</b>, captúralas con la <b>Esfera de obsidiana</b> (es más fácil si primero bajas su HP) o <b>HUYE</b>.
+  Toca la puerta del laboratorio para curar a tu equipo. Tu partida se <b>guarda sola</b> en este dispositivo: cuando vuelvas, sigues donde ibas.
+</p>
+
+<div class="dex-overlay" id="dexOverlay">
+  <div class="dex-box">
+    <h2>DEX DE AZTLÁN</h2>
+    <div class="dexsub" id="dexSub">FASE 1 · 15 CRIATURAS<br>85 MÁS LLEGARÁN PRONTO…</div>
+    <div class="dex-grid" id="dexGrid"></div>
+    <button class="pbtn dex-close" id="btnDexClose" type="button">Cerrar</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   AZTLÁN · Fase 1 — motor estilo Game Boy (160×144, 4 tonos)
+   ============================================================ */
+var GB = { k:'#0f380f', d:'#306230', m:'#8bac0f', l:'#9bbc0f' };
+var TILE = 16, VIEW_W = 10, VIEW_H = 9;
+
+/* ---------- Sprites de criaturas (mapas de píxeles) ----------
+   '.'=transparente  K=#0f380f  D=#306230  M=#8bac0f  L=#9bbc0f */
+var SPRITES = {
+xolito: [
+"..KK..........",
+".KLLK......K..",
+".KLLLK....KDK.",
+"..KLLLLLLLKLK.",
+".KLLLLLLLLLLK.",
+".KLLKLLLLLLK..",
+"..KLLLLLLLK...",
+"...K.K..K.K...",
+"...K.K..K.K...",
+"..KK.K...K.KK."],
+axoli: [
+".K..K..K..K..K",
+"KD.K.KLLK.K.DK",
+".KKLLLLLLLLKK.",
+"..KLLLLLLLLK..",
+"..KLKLLLLKLK..",
+"..KLLLLLLLLK..",
+"...KLLLLLLK...",
+"....KLLLLK....",
+".....KLLK..K..",
+"......KK..KDK.",
+"..........KK.."],
+nopalin: [
+".....KKKK.....",
+"....KMMMMK..K.",
+"..K.KMMMMK.KK.",
+".KMKMLMMMK....",
+".KK.KMMMMK....",
+"....KMMMMK....",
+"...KMMMMMMK...",
+"..KMLMMMMMK...",
+"..KMMMMMMK....",
+"...KKKKKK....."],
+ajolon: [
+"K..K..K..K..K.",
+"KK.K.KLLK.K.KK",
+".KKLLLLLLLLKK.",
+"..KLLDLLDLLK..",
+"..KLKLLLLKLK..",
+"..KLLLLLLLLK..",
+"...KLLLLLLK...",
+"..KLLLLLLLLK..",
+"..K.KLLLLK....",
+"....KLLK...K..",
+".....KK...KDK.",
+".........KK..."],
+quetzi: [
+".....KKK......",
+"....KLLLK.....",
+"....KLKLKK....",
+"....KLLLLK....",
+"...KMMMMMK....",
+"..KMMMMMMMK...",
+"..KMMMMK......",
+"..KMMMK.......",
+"...KMK..K.....",
+"...K....KD....",
+"..K......KD...",
+".K........K..."],
+jagui: [
+".KK......KK...",
+".KLK....KLK...",
+"..KLLLLLLK....",
+".KLLLLLLLLK...",
+".KLDLLLDLLLK..",
+".KLLLLLLLLLLK.",
+"..KLLDLLLLK.K.",
+"...K.K..K.KK..",
+"...K.K..K.K...",
+"..KK.K...KK..."],
+aguilan: [
+".....KKKK.....",
+"....KLLLLK....",
+"....KLKLLK....",
+"....KLLLKKK...",
+"..KKMMMMMMKK..",
+".KMMKMMMMKMMK.",
+".KMMMMMMMMMMK.",
+"..KMMMMMMMMK..",
+"...KK.KK.KK...",
+"....K....K...."],
+monarqui: [
+".KK......KK...",
+".KMMK....KMMK.",
+".KMLMK..KMLMK.",
+"..KMMKLLKMMK..",
+"...K.KLLK.K...",
+"..KMMKLLKMMK..",
+".KMLMK..KMLMK.",
+".KMMK....KMMK.",
+".KK......KK..."],
+magueyo: [
+"..K..K..K..K..",
+".KDK.KDK.KDK..",
+"..KDKDKDKDK...",
+"...KMMMMMK....",
+"..KMMMMMMMK...",
+".KMDMMMMDMK...",
+".KMMMMMMMMK...",
+"..KKMMMMKK....",
+"....KKKK......"],
+elotin: [
+".....KKK......",
+"....KLLLK.....",
+"....KLMMLK....",
+"....KLLLLK....",
+"....KLMMLK....",
+"....KLLLLK....",
+"...KMLLLLMK...",
+"..KMMKLLKMMK..",
+"...KKMMMMKK...",
+".....KKKK....."],
+colibriz: [
+"..K...........",
+".KLK......KKK.",
+".KLLK...KMMMMK",
+"..KLLLLKMMMMK.",
+"...KLLLLLK....",
+"..KMMMMMMMK...",
+".KMMK.KMMK....",
+".....K.K......",
+"....KK.KK....."],
+tlacuachi: [
+"..KK..........",
+".KLLK.........",
+".KLLLLK.......",
+"..KLLLLLLLLK..",
+".KLLLLLLLLLLKK",
+".KLLKLLLLLLLK.",
+"..KLLLLLLLLK..",
+"...K.K..K.K...",
+"..KK.K...K...."],
+armadin: [
+".....KKKKK....",
+"...KKMMMMMKK..",
+"..KMDMDMDMDMK.",
+".KMMMMMMMMMMMK",
+".KLLKMMMMMMMK.",
+"..KKMMMMMMKK..",
+"...K.K..K.K...",
+"...K.K..K.K...",
+"..KK.K...K.KK."],
+biznagi: [
+"......KK......",
+".....KDDK.....",
+"....KKKKKK....",
+"..KKMDMDMDMKK.",
+".KMDMDMDMDMDK.",
+".KMDMDMDMDMDK.",
+".KMDMDMDMDMDK.",
+"..KKMDMDMDMKK.",
+"....KKKKKK...."],
+buhito: [
+".KK......KK...",
+".KLK....KLK...",
+"..KLLLLLLK....",
+"..KLKLLKLK....",
+"..KLLKKLLK....",
+"...KLLLLK.....",
+"..KLLLLLLK....",
+"..KLLLLLLK....",
+"...KKKKKK.....",
+"...K....K....."],
+player: [
+"...KKKKKK...",
+"..KDDDDDDK..",
+".KDDDDDDDDK.",
+"...KLLLLK...",
+"...KLLLLK...",
+"....KLLK....",
+"..KKMMMMKK..",
+".K.KMMMMK.K.",
+".K.KMMMMK.K.",
+"...KMMMMK...",
+"...KDDDDK...",
+"...KD..DK...",
+"...KD..DK...",
+"..KKK..KKK.."],
+profesor: [
+"...KKKKKK...",
+"...KLLLLK...",
+"...KKKKKK...",
+"...KLLLLK...",
+"....KLLK....",
+"..KLLLLLLK..",
+".KLLLLLLLLK.",
+".K.LLLLLLK..",
+"...LLLLLL...",
+"...KLLLLK...",
+"...KD..DK...",
+"...KD..DK...",
+"..KKK..KKK.."]
+};
+
+/* ---------- Datos de criaturas: nombre, tipo, HP, ataque ---------- */
+var CREATURES = [
+ {id:'xolito',   name:'XOLITO',   type:'Fuego',           hp:22, atk:6},
+ {id:'axoli',    name:'AXOLI',    type:'Agua',            hp:24, atk:5},
+ {id:'nopalin',  name:'NOPALIN',  type:'Planta',          hp:26, atk:5},
+ {id:'ajolon',   name:'AJOLÓN',   type:'Agua',            hp:24, atk:5},
+ {id:'quetzi',   name:'QUETZI',   type:'Volador/Planta',  hp:20, atk:6},
+ {id:'jagui',    name:'JAGUI',    type:'Siniestro',       hp:21, atk:7},
+ {id:'aguilan',  name:'AGUILÁN',  type:'Volador',         hp:20, atk:7},
+ {id:'monarqui', name:'MONARQUI', type:'Bicho/Volador',   hp:18, atk:5},
+ {id:'magueyo',  name:'MAGUEYO',  type:'Planta',          hp:27, atk:5},
+ {id:'elotin',   name:'ELOTÍN',   type:'Planta',          hp:23, atk:5},
+ {id:'colibriz', name:'COLIBRIZ', type:'Volador/Eléctrico', hp:18, atk:6},
+ {id:'tlacuachi',name:'TLACUACHI',type:'Normal',          hp:22, atk:5},
+ {id:'armadin',  name:'ARMADÍN',  type:'Tierra/Acero',    hp:28, atk:5},
+ {id:'biznagi',  name:'BIZNAGI',  type:'Planta/Roca',     hp:26, atk:4},
+ {id:'buhito',   name:'BUHITO',   type:'Volador/Siniestro', hp:19, atk:6}
+];
+var STARTERS = ['xolito','axoli','nopalin'];
+var WILD = ['ajolon','quetzi','jagui','aguilan','monarqui','magueyo','elotin','colibriz','tlacuachi','armadin','biznagi','buhito'];
+function creatureById(id){ for (var i=0;i<CREATURES.length;i++) if (CREATURES[i].id===id) return CREATURES[i]; return null; }
+
+/* Probabilidad de captura: base + bonus según el HP que le falte al salvaje */
+function captureChance(hp, maxHp){
+  var frac = maxHp > 0 ? hp / maxHp : 0;
+  var c = 0.35 + (1 - frac) * 0.5;
+  if (c < 0.05) c = 0.05;
+  if (c > 0.95) c = 0.95;
+  return c;
+}
+</script>
+<script>
+'use strict';
+/* ============================================================
+   Guardado automático en localStorage
+   ============================================================ */
+var SAVE_KEY = 'aztlan_save_v1';
+var save = null;
+function defaultSave(){
+  return { started:false, starter:null, team:[], dex:[], pos:{x:11,y:12}, caught:0 };
+}
+function saveGame(){
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e){}
+  updateHUD();
+}
+function loadGame(){
+  try {
+    var raw = localStorage.getItem(SAVE_KEY);
+    if (raw){ var s = JSON.parse(raw); if (s && typeof s === 'object'){ save = s; return save; } }
+  } catch(e){}
+  save = defaultSave();
+  return save;
+}
+function eraseGame(){
+  try { localStorage.removeItem(SAVE_KEY); } catch(e){}
+  save = defaultSave();
+}
+function caughtCount(){ return save && save.dex ? save.dex.length : 0; }
+function updateHUD(){
+  var el = document.getElementById('hudCount');
+  if (el) el.textContent = 'CAPTURADAS: ' + caughtCount() + ' / ' + CREATURES.length;
+}
+function addToDex(id){
+  if (save.dex.indexOf(id) === -1){ save.dex.push(id); save.caught = save.dex.length; }
+}
+function healTeam(){
+  for (var i=0;i<save.team.length;i++){
+    var c = creatureById(save.team[i].id);
+    if (c) save.team[i].hp = c.hp;
+  }
+}
+function activeFighter(){
+  for (var i=0;i<save.team.length;i++) if (save.team[i].hp > 0) return save.team[i];
+  return null;
+}
+
+/* ============================================================
+   Mapa de Pueblo Nopal (24×20 tiles)
+   . pasto   , camino   g pasto alto   T árbol   F flores
+   R/W/D casa (techo/pared/puerta)    r/w/d laboratorio
+   S letrero   f cerca
+   ============================================================ */
+var MAP = [
+"TTTTTTTTTTTTTTTTTTTTTTTT",
+"T....FF..........gggg..T",
+"T.RRR......SS....gggg..T",
+"T.WWW......,,,,..gggg..T",
+"T.WDW......,,,,........T",
+"T....,,,,,,,,,,S...FF..T",
+"T....,.........,.......T",
+"T.rrrrr....FF..,.......T",
+"T.wwwww........,.......T",
+"T.wwdww....RRR.,.......T",
+"T....,.....WWW.,.......T",
+"T....,.....WDW.,.......T",
+"T....,,,,,,,,,,........T",
+"T......................T",
+"T..gggg.....FF....RRR..T",
+"T..gggg...........WWW..T",
+"T..gggg....,,,,...WDW..T",
+"T..........,,,,........T",
+"T....FF....,,,,....FF..T",
+"TTTTTTTTTTTTTTTTTTTTTTTT"
+];
+var MAP_W = 24, MAP_H = 20;
+function tileAt(x,y){
+  if (x<0||y<0||x>=MAP_W||y>=MAP_H) return 'T';
+  return MAP[y].charAt(x);
+}
+var SOLID = { 'T':1,'R':1,'W':1,'r':1,'w':1,'f':1 };
+var SIGNS = {
+  '11,2':'LABORATORIO DEL PROF. AGAVE. Toca su puerta para curar a tu equipo.',
+  '12,2':'¡CUIDADO! En el pasto alto viven criaturas salvajes.',
+  '15,5':'PUEBLO NOPAL. La tierra donde nació el sol de Aztlán.'
+};
+var DOORS = {
+  '3,4':'Es una casa de Pueblo Nopal. Todos salieron al festival del sol.',
+  '12,11':'Es una casa de Pueblo Nopal. Huele a elotes asados.',
+  '19,16':'Es una casa de Pueblo Nopal. Se oye música de mariachi.',
+  '4,9':'LABORATORIO DEL PROF. AGAVE'
+};
+
+/* ============================================================
+   Canvas y dibujo de sprites
+   ============================================================ */
+var canvas = document.getElementById('game');
+var ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+var PAL = { K:GB.k, D:GB.d, M:GB.m, L:GB.l };
+function drawSprite(rows, dx, dy, scale){
+  scale = scale || 1;
+  for (var y=0;y<rows.length;y++){
+    var row = rows[y];
+    for (var x=0;x<row.length;x++){
+      var ch = row.charAt(x);
+      if (ch === '.' || ch === ' ') continue;
+      ctx.fillStyle = PAL[ch] || GB.k;
+      ctx.fillRect(dx + x*scale, dy + y*scale, scale, scale);
+    }
+  }
+}
+function spriteW(rows){ var w=0; for (var i=0;i<rows.length;i++) w=Math.max(w,rows[i].length); return w; }
+function drawBox(x,y,w,h){
+  ctx.fillStyle = GB.l; ctx.fillRect(x,y,w,h);
+  ctx.fillStyle = GB.k;
+  ctx.fillRect(x,y,w,1); ctx.fillRect(x,y+h-1,w,1);
+  ctx.fillRect(x,y,1,h); ctx.fillRect(x+w-1,y,1,h);
+  ctx.fillStyle = GB.m; ctx.fillRect(x+2,y+2,w-4,1); ctx.fillRect(x+2,y+h-3,w-4,1);
+}
+function setFont(px){ ctx.font = px + 'px "Press Start 2P", monospace'; ctx.textBaseline = 'top'; }
+function wrapText(text, maxChars){
+  var words = text.split(' '), lines = [], cur = '';
+  for (var i=0;i<words.length;i++){
+    var t = cur ? cur + ' ' + words[i] : words[i];
+    if (t.length > maxChars && cur){ lines.push(cur); cur = words[i]; }
+    else cur = t;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+/* ============================================================
+   Sistema de diálogos (texto letra por letra)
+   ============================================================ */
+var dialog = null; // {lines:[], idx, shown, done, cb}
+function showDialog(lines, cb){
+  var all = [];
+  for (var i=0;i<lines.length;i++){
+    var wrapped = wrapText(lines[i], 19);
+    for (var j=0;j<wrapped.length;j++) all.push(wrapped[j]);
+  }
+  // Agrupa de 2 en 2 líneas por caja
+  var pages = [];
+  for (var k=0;k<all.length;k+=2) pages.push(all.slice(k,k+2));
+  dialog = { pages:pages, page:0, chars:0, cb:cb || null };
+}
+function dialogActive(){ return dialog !== null; }
+function dialogPageText(){
+  if (!dialog) return [];
+  return dialog.pages[dialog.page].map(function(l){
+    return l;
+  });
+}
+function dialogAdvance(){
+  if (!dialog) return;
+  var full = dialog.pages[dialog.page].join('\n').length;
+  if (dialog.chars < full){ dialog.chars = full; return; }
+  dialog.page++;
+  dialog.chars = 0;
+  if (dialog.page >= dialog.pages.length){
+    var cb = dialog.cb; dialog = null;
+    if (cb) cb();
+  }
+}
+function dialogUpdate(){
+  if (!dialog) return;
+  var full = dialog.pages[dialog.page].join('\n').length;
+  if (dialog.chars < full) dialog.chars += 0.6;
+}
+function drawDialog(){
+  if (!dialog) return;
+  var bx=4, by=100, bw=152, bh=40;
+  drawBox(bx,by,bw,bh);
+  setFont(8); ctx.fillStyle = GB.k;
+  var lines = dialog.pages[dialog.page];
+  var budget = Math.floor(dialog.chars);
+  for (var i=0;i<lines.length;i++){
+    var l = lines[i];
+    if (budget <= 0) break;
+    var part = l.substring(0, Math.min(l.length, budget));
+    ctx.fillText(part, bx+8, by+7 + i*13);
+    budget -= l.length + 1;
+  }
+  if (dialog.chars >= lines.join('\n').length){
+    ctx.fillStyle = GB.k;
+    var blink = Math.floor(Date.now()/400) % 2 === 0;
+    if (blink) ctx.fillText('▼', bx+bw-14, by+bh-12);
+  }
+}
+</script>
+<script>
+'use strict';
+/* ============================================================
+   Estados del juego y entrada
+   ============================================================ */
+var STATE = 'title'; // title | intro | choose | map | battle
+var input = { up:false, down:false, left:false, right:false };
+var aPressed = false, bPressed = false;
+function pressA(){ aPressed = true; }
+function pressB(){ bPressed = true; }
+
+document.addEventListener('keydown', function(e){
+  var k = e.key.toLowerCase();
+  if (['arrowup','arrowdown','arrowleft','arrowright',' '].indexOf(k) !== -1) e.preventDefault();
+  if (!e.repeat){
+    if (k==='arrowup'||k==='w') input.up = true;
+    if (k==='arrowdown'||k==='s') input.down = true;
+    if (k==='arrowleft'||k==='a') input.left = true;
+    if (k==='arrowright'||k==='d') input.right = true;
+  }
+  if (k==='z'||k==='enter'||k===' '){ if (!e.repeat) pressA(); }
+  if (k==='x'){ if (!e.repeat) pressB(); }
+});
+document.addEventListener('keyup', function(e){
+  var k = e.key.toLowerCase();
+  if (k==='arrowup'||k==='w') input.up = false;
+  if (k==='arrowdown'||k==='s') input.down = false;
+  if (k==='arrowleft'||k==='a') input.left = false;
+  if (k==='arrowright'||k==='d') input.right = false;
+});
+function bindHold(el, on, off){
+  var start = function(e){ e.preventDefault(); on(); };
+  var end = function(e){ e.preventDefault(); off(); };
+  el.addEventListener('pointerdown', start);
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointerleave', end);
+  el.addEventListener('pointercancel', end);
+}
+var dpadBtns = document.querySelectorAll('.dpad button[data-dir]');
+for (var bi=0; bi<dpadBtns.length; bi++){
+  (function(btn){
+    var dir = btn.getAttribute('data-dir');
+    bindHold(btn, function(){ input[dir] = true; }, function(){ input[dir] = false; });
+  })(dpadBtns[bi]);
+}
+bindHold(document.getElementById('btnA'), function(){ pressA(); }, function(){});
+bindHold(document.getElementById('btnB'), function(){ pressB(); }, function(){});
+canvas.addEventListener('pointerdown', function(){ pressA(); });
+
+/* ============================================================
+   Jugador y cámara
+   ============================================================ */
+var player = { tx:11, ty:12, px:11*TILE, py:12*TILE, dir:'down', moving:false, moveT:0, fromX:0, fromY:0, toX:0, toY:0 };
+function syncPlayerToSave(){
+  player.tx = save.pos.x; player.ty = save.pos.y;
+  player.px = player.tx*TILE; player.py = player.ty*TILE;
+  player.moving = false;
+}
+
+/* ============================================================
+   Título e intro
+   ============================================================ */
+var introStep = 0;
+function startIntro(){
+  STATE = 'intro';
+  showDialog([
+    '¡Hola! Soy el PROF. AGAVE.',
+    'Bienvenido a AZTLÁN, la tierra donde el sol nació.',
+    'El EQUIPO ECLIPSE quiere robar la Piedra del Sol...',
+    'Necesito un entrenador valiente. ¡Elige a tu primera criatura!'
+  ], function(){ STATE = 'choose'; });
+}
+var chooseIdx = 0;
+function confirmStarter(){
+  var id = STARTERS[chooseIdx];
+  var c = creatureById(id);
+  save.started = true;
+  save.starter = id;
+  save.team = [{ id:id, hp:c.hp }];
+  addToDex(id);
+  save.pos = { x:11, y:12 };
+  syncPlayerToSave();
+  saveGame();
+  STATE = 'map';
+  showDialog([
+    '¡' + c.name + ' se unió a tu equipo!',
+    'Camina por el pasto alto para encontrar criaturas salvajes.',
+    'Captúralas con la ESFERA DE OBSIDIANA. ¡Suerte, entrenador!'
+  ], null);
+}
+
+function drawTitle(){
+  ctx.fillStyle = GB.l; ctx.fillRect(0,0,160,144);
+  ctx.fillStyle = GB.m; ctx.fillRect(0,0,160,26); ctx.fillRect(0,118,160,26);
+  ctx.fillStyle = GB.k;
+  ctx.fillRect(0,26,160,2); ctx.fillRect(0,116,160,2);
+  setFont(16); ctx.fillStyle = GB.k;
+  var t = 'AZTLÁN';
+  ctx.fillText(t, Math.floor((160 - ctx.measureText(t).width)/2), 44);
+  setFont(8);
+  var s1 = 'EDICIÓN SOL';
+  ctx.fillText(s1, Math.floor((160 - ctx.measureText(s1).width)/2), 70);
+  drawSprite(SPRITES.xolito, 20, 88, 2);
+  drawSprite(SPRITES.axoli, 66, 90, 2);
+  drawSprite(SPRITES.nopalin, 112, 88, 2);
+  setFont(8);
+  if (Math.floor(Date.now()/500) % 2 === 0){
+    var s2 = save && save.started ? 'PULSA A: CONTINUAR' : 'PULSA A PARA EMPEZAR';
+    ctx.fillText(s2, Math.floor((160 - ctx.measureText(s2).width)/2), 126);
+  }
+}
+function drawIntroScene(){
+  ctx.fillStyle = GB.m; ctx.fillRect(0,0,160,144);
+  ctx.fillStyle = GB.d; ctx.fillRect(0,0,160,40);
+  ctx.fillStyle = GB.l; ctx.fillRect(0,40,160,104);
+  ctx.fillStyle = GB.k; ctx.fillRect(0,39,160,2);
+  drawSprite(SPRITES.profesor, 62, 44, 3);
+  drawSprite(SPRITES.player, 20, 60, 2);
+  drawSprite(SPRITES.xolito, 116, 66, 2);
+  drawSprite(SPRITES.axoli, 122, 92, 2);
+  drawSprite(SPRITES.nopalin, 108, 92, 2);
+}
+function drawChoose(){
+  ctx.fillStyle = GB.l; ctx.fillRect(0,0,160,144);
+  setFont(8); ctx.fillStyle = GB.k;
+  ctx.fillText('ELIGE TU CRIATURA:', 10, 8);
+  for (var i=0;i<STARTERS.length;i++){
+    var c = creatureById(STARTERS[i]);
+    var x = 8 + i*52, y = 26;
+    if (i === chooseIdx){
+      ctx.fillStyle = GB.k; ctx.fillRect(x-3,y-3,50,58);
+      ctx.fillStyle = GB.l; ctx.fillRect(x-1,y-1,46,54);
+    }
+    var spr = SPRITES[c.id];
+    drawSprite(spr, x + Math.floor((44 - spriteW(spr)*3)/2), y+2, 3);
+    setFont(6); ctx.fillStyle = GB.k;
+    var nm = c.name;
+    ctx.fillText(nm, x + Math.floor((44 - ctx.measureText(nm).width)/2), y+42);
+  }
+  var sel = creatureById(STARTERS[chooseIdx]);
+  drawBox(4, 96, 152, 40);
+  setFont(8); ctx.fillStyle = GB.k;
+  ctx.fillText(sel.name, 12, 103);
+  setFont(6);
+  ctx.fillText('TIPO: ' + sel.type.toUpperCase(), 12, 117);
+  ctx.fillText('◀ ▶ MOVER   A: ELEGIR', 12, 128);
+}
+function updateChoose(){
+  if (aPressed){
+    aPressed = false;
+    confirmStarter();
+    return;
+  }
+  if (input.left){ input.left = false; chooseIdx = (chooseIdx + STARTERS.length - 1) % STARTERS.length; }
+  if (input.right){ input.right = false; chooseIdx = (chooseIdx + 1) % STARTERS.length; }
+}
+</script>
+<script>
+'use strict';
+/* ============================================================
+   Dibujo de tiles
+   ============================================================ */
+function drawTile(ch, x, y){
+  var R = function(a,b,w,h,c){ ctx.fillStyle = c; ctx.fillRect(x+a, y+b, w, h); };
+  switch(ch){
+    case '.': // pasto
+      R(0,0,16,16,GB.l); R(2,4,1,3,GB.m); R(9,10,1,3,GB.m); R(13,3,1,3,GB.m); break;
+    case ',': // camino
+      R(0,0,16,16,GB.m); R(3,3,2,2,GB.d); R(11,9,2,2,GB.d); R(7,13,2,1,GB.d); break;
+    case 'g': // pasto alto
+      R(0,0,16,16,GB.m);
+      ctx.fillStyle = GB.d;
+      for (var i=0;i<4;i++) for (var j=0;j<4;j++){
+        var gx = x + 1 + i*4, gy = y + 8 + j*3;
+        ctx.fillRect(gx, gy, 1, 6 - (j%2)*2); ctx.fillRect(gx+2, gy+2, 1, 4);
+      }
+      break;
+    case 'T': // árbol
+      R(0,0,16,16,GB.l);
+      R(6,10,4,5,GB.k);
+      R(2,1,12,6,GB.d); R(4,7,8,4,GB.d); R(3,3,3,3,GB.m); R(10,2,3,3,GB.m);
+      break;
+    case 'F': // flores
+      R(0,0,16,16,GB.l); R(3,4,2,2,GB.k); R(11,3,2,2,GB.d); R(7,11,2,2,GB.k); R(13,12,2,2,GB.d);
+      R(2,9,1,3,GB.m); R(10,8,1,3,GB.m); break;
+    case 'f':
+      R(0,0,16,16,GB.l); R(0,6,16,3,GB.d); R(2,3,2,12,GB.d); R(12,3,2,12,GB.d); break;
+    case 'R': // techo casa
+      R(0,0,16,16,GB.k); R(0,4,16,3,GB.d); R(0,10,16,3,GB.d); break;
+    case 'r': // techo laboratorio
+      R(0,0,16,16,GB.d); R(0,4,16,3,GB.k); R(0,10,16,3,GB.k); R(7,6,2,2,GB.l); break;
+    case 'W': // pared casa
+      R(0,0,16,16,GB.m); R(0,0,16,1,GB.k); R(5,4,6,6,GB.l); R(5,4,6,1,GB.k); R(7,4,1,6,GB.k); break;
+    case 'w': // pared laboratorio
+      R(0,0,16,16,GB.l); R(0,0,16,1,GB.k); R(4,5,8,6,GB.m); R(4,5,8,1,GB.k); R(8,5,1,6,GB.k); break;
+    case 'D': case 'd': // puerta
+      R(0,0,16,16, ch==='D' ? GB.m : GB.l);
+      R(4,2,8,14,GB.k); R(5,3,6,13,GB.d); R(9,9,1,1,GB.l); break;
+    case 'S': // letrero
+      R(0,0,16,16,GB.l); R(7,9,2,6,GB.k);
+      R(2,2,12,8,GB.d); R(3,3,10,6,GB.m); R(4,5,8,1,GB.k); R(4,7,6,1,GB.k); break;
+    default:
+      R(0,0,16,16,GB.l);
+  }
+}
+function drawMap(){
+  var camX = Math.floor(player.px) - 72;
+  var camY = Math.floor(player.py) - 64;
+  if (camX < 0) camX = 0; if (camY < 0) camY = 0;
+  if (camX > MAP_W*TILE - 160) camX = MAP_W*TILE - 160;
+  if (camY > MAP_H*TILE - 144) camY = MAP_H*TILE - 144;
+  ctx.fillStyle = GB.l; ctx.fillRect(0,0,160,144);
+  var tx0 = Math.floor(camX/TILE), ty0 = Math.floor(camY/TILE);
+  for (var ty=ty0; ty<=ty0+VIEW_H; ty++){
+    for (var tx=tx0; tx<=tx0+VIEW_W; tx++){
+      if (tx<0||ty<0||tx>=MAP_W||ty>=MAP_H) continue;
+      drawTile(tileAt(tx,ty), tx*TILE - camX, ty*TILE - camY);
+    }
+  }
+  // Jugador
+  var bob = player.moving && Math.floor(Date.now()/150)%2===0 ? -1 : 0;
+  drawSprite(SPRITES.player, Math.floor(player.px) - camX + 2, Math.floor(player.py) - camY - 2 + bob, 1);
+  // HUD superior
+  ctx.fillStyle = GB.k; ctx.fillRect(0,0,160,11);
+  setFont(6); ctx.fillStyle = GB.l;
+  ctx.fillText('PUEBLO NOPAL', 4, 2);
+  var c = 'CAPTURADAS: ' + caughtCount();
+  ctx.fillText(c, 156 - ctx.measureText(c).width, 2);
+}
+
+/* ============================================================
+   Movimiento e interacciones en el mapa
+   ============================================================ */
+var DIRS = { up:{x:0,y:-1}, down:{x:0,y:1}, left:{x:-1,y:0}, right:{x:1,y:0} };
+function facedTile(){
+  var d = DIRS[player.dir];
+  return { x: player.tx + d.x, y: player.ty + d.y };
+}
+function interact(){
+  var f = facedTile();
+  var key = f.x + ',' + f.y;
+  var ch = tileAt(f.x, f.y);
+  if (ch === 'S' && SIGNS[key]){ showDialog([SIGNS[key]], null); return; }
+  if (ch === 'd'){
+    healTeam(); saveGame();
+    showDialog(['PROF. AGAVE: ¡Tus criaturas se sienten como nuevas!', 'Equipo curado al completo.'], null);
+    return;
+  }
+  if ((ch === 'D') && DOORS[key]){ showDialog([DOORS[key]], null); return; }
+}
+function updateMap(){
+  dialogUpdate();
+  if (dialogActive()){
+    if (aPressed){ aPressed = false; dialogAdvance(); }
+    bPressed = false;
+    return;
+  }
+  if (aPressed){ aPressed = false; interact(); return; }
+  bPressed = false;
+
+  if (player.moving){
+    player.moveT += 0.14;
+    if (player.moveT >= 1){
+      player.px = player.toX*TILE; player.py = player.toY*TILE;
+      player.tx = player.toX; player.ty = player.toY;
+      player.moving = false;
+      save.pos = { x:player.tx, y:player.ty };
+      saveGame();
+      onStepTile();
+    } else {
+      player.px = (player.fromX + (player.toX - player.fromX) * player.moveT) * TILE;
+      player.py = (player.fromY + (player.toY - player.fromY) * player.moveT) * TILE;
+    }
+    return;
+  }
+  var dir = null;
+  if (input.up) dir = 'up'; else if (input.down) dir = 'down';
+  else if (input.left) dir = 'left'; else if (input.right) dir = 'right';
+  if (!dir) return;
+  player.dir = dir;
+  var d = DIRS[dir];
+  var nx = player.tx + d.x, ny = player.ty + d.y;
+  var ch = tileAt(nx, ny);
+  if (SOLID[ch] || ch === 'S'){
+    if (ch === 'S') interact();
+    return;
+  }
+  if (ch === 'D' || ch === 'd'){ interact(); return; }
+  player.fromX = player.tx; player.fromY = player.ty;
+  player.toX = nx; player.toY = ny;
+  player.moveT = 0; player.moving = true;
+}
+function onStepTile(){
+  if (tileAt(player.tx, player.ty) === 'g' && Math.random() < 0.22){
+    startBattle();
+  }
+}
+</script>
+<script>
+'use strict';
+/* ============================================================
+   Batalla estilo Game Boy
+   ============================================================ */
+var battle = null; // {id, hp, maxHp, menu, phase}
+var MENU_OPTS = ['LUCHAR','CAPTURAR','HUIR'];
+function startBattle(){
+  var fighter = activeFighter();
+  if (!fighter){ healTeam(); saveGame(); fighter = activeFighter(); }
+  var id = WILD[Math.floor(Math.random() * WILD.length)];
+  var c = creatureById(id);
+  battle = { id:id, hp:c.hp, maxHp:c.hp, menu:0, phase:'msg' };
+  STATE = 'battle';
+  showDialog(['¡Un ' + c.name + ' salvaje apareció!'], function(){ if (battle) battle.phase = 'menu'; });
+}
+function endBattle(){ battle = null; STATE = 'map'; }
+function fighterNow(){ return activeFighter(); }
+function enemyTurn(afterMsg){
+  var c = creatureById(battle.id);
+  var f = fighterNow();
+  if (!f){ defeatFlow(); return; }
+  var dmg = Math.max(1, Math.round(c.atk * (0.6 + Math.random() * 0.5)));
+  f.hp = Math.max(0, f.hp - dmg);
+  saveGame();
+  battle.phase = 'msg';
+  showDialog(['¡El ' + c.name + ' salvaje ataca!', 'Quita ' + dmg + ' de HP a tu criatura.'], function(){
+    if (!battle) return;
+    if (f.hp <= 0){
+      var next = activeFighter();
+      if (next){
+        battle.phase = 'msg';
+        showDialog(['¡Tu criatura se debilitó!', '¡Vamos, ' + creatureById(next.id).name + '!'], function(){ if (battle) battle.phase='menu'; });
+      } else defeatFlow();
+    } else battle.phase = 'menu';
+    if (afterMsg) afterMsg();
+  });
+}
+function defeatFlow(){
+  battle.phase = 'msg';
+  showDialog(['Tu equipo se debilitó...', 'El PROF. AGAVE te lleva de vuelta al laboratorio.'], function(){
+    healTeam();
+    save.pos = { x:4, y:10 };
+    saveGame();
+    syncPlayerToSave();
+    endBattle();
+  });
+}
+function doFight(){
+  var f = fighterNow(); if (!f) return;
+  var fc = creatureById(f.id);
+  var dmg = Math.max(1, Math.round(fc.atk * (0.8 + Math.random() * 0.5)));
+  battle.hp = Math.max(0, battle.hp - dmg);
+  battle.phase = 'msg';
+  showDialog(['¡' + fc.name + ' usa PLACAJE!', 'Quita ' + dmg + ' de HP.'], function(){
+    if (!battle) return;
+    if (battle.hp <= 0){
+      battle.phase = 'msg';
+      showDialog(['¡El ' + creatureById(battle.id).name + ' salvaje se debilitó!', '¡Ganaste la batalla!'], function(){ endBattle(); });
+    } else enemyTurn(null);
+  });
+}
+function doCapture(){
+  var c = creatureById(battle.id);
+  battle.phase = 'msg';
+  showDialog(['¡Lanzaste la ESFERA DE OBSIDIANA!', 'La esfera tiembla...'], function(){
+    if (!battle) return;
+    var chance = captureChance(battle.hp, battle.maxHp);
+    if (Math.random() < chance){
+      var isNew = save.dex.indexOf(battle.id) === -1;
+      addToDex(battle.id);
+      save.team.push({ id:battle.id, hp:battle.hp });
+      saveGame();
+      var lines = ['¡SÍ! ¡' + c.name + ' fue capturado!'];
+      if (isNew) lines.push('Nuevo registro en tu Dex. ¡Bien hecho!');
+      battle.phase = 'msg';
+      showDialog(lines, function(){ endBattle(); });
+    } else {
+      showDialog(['¡Se escapó de la esfera!'], function(){ if (battle) enemyTurn(null); });
+    }
+  });
+}
+function doRun(){
+  battle.phase = 'msg';
+  showDialog(['¡Escapaste sin problemas!'], function(){ endBattle(); });
+}
+function updateBattle(){
+  dialogUpdate();
+  if (dialogActive()){
+    if (aPressed){ aPressed = false; dialogAdvance(); }
+    bPressed = false;
+    return;
+  }
+  if (!battle || battle.phase !== 'menu') return;
+  if (input.up){ input.up = false; battle.menu = (battle.menu + MENU_OPTS.length - 1) % MENU_OPTS.length; }
+  if (input.down){ input.down = false; battle.menu = (battle.menu + 1) % MENU_OPTS.length; }
+  if (aPressed){
+    aPressed = false;
+    if (battle.menu === 0) doFight();
+    else if (battle.menu === 1) doCapture();
+    else doRun();
+  }
+  bPressed = false;
+}
+function drawHPBar(x, y, w, hp, maxHp){
+  ctx.fillStyle = GB.k; ctx.fillRect(x-1, y-1, w+2, 5);
+  ctx.fillStyle = GB.l; ctx.fillRect(x, y, w, 3);
+  var frac = maxHp > 0 ? hp / maxHp : 0;
+  ctx.fillStyle = frac > 0.5 ? GB.d : (frac > 0.2 ? GB.m : GB.k);
+  ctx.fillRect(x, y, Math.floor(w * frac), 3);
+}
+function drawBattle(){
+  ctx.fillStyle = GB.l; ctx.fillRect(0,0,160,144);
+  var c = creatureById(battle.id);
+  // Plataforma y sprite enemigo
+  ctx.fillStyle = GB.m; ctx.fillRect(88, 62, 64, 6);
+  var spr = SPRITES[battle.id];
+  drawSprite(spr, 96 + Math.floor((48 - spriteW(spr)*3)/2), 62 - spr.length*3, 3);
+  // Caja info enemigo
+  drawBox(4, 6, 78, 26);
+  setFont(7); ctx.fillStyle = GB.k;
+  ctx.fillText(c.name, 8, 10);
+  setFont(6); ctx.fillText('HP', 8, 21);
+  drawHPBar(22, 21, 52, battle.hp, battle.maxHp);
+  // Tu criatura
+  var f = fighterNow();
+  if (f){
+    var fc = creatureById(f.id);
+    var fspr = SPRITES[f.id];
+    ctx.fillStyle = GB.m; ctx.fillRect(8, 96, 64, 6);
+    drawSprite(fspr, 16 + Math.floor((48 - spriteW(fspr)*3)/2), 96 - fspr.length*3, 3);
+    drawBox(80, 66, 76, 28);
+    setFont(7); ctx.fillStyle = GB.k;
+    ctx.fillText(fc.name, 84, 70);
+    setFont(6); ctx.fillText('HP', 84, 81);
+    drawHPBar(98, 81, 52, f.hp, fc.hp);
+    ctx.fillText(f.hp + '/' + fc.hp, 116, 88);
+  }
+  // Menú o caja de mensaje
+  if (battle.phase === 'menu' && !dialogActive()){
+    drawBox(64, 100, 92, 40);
+    setFont(8); ctx.fillStyle = GB.k;
+    for (var i=0;i<MENU_OPTS.length;i++){
+      if (i === battle.menu) ctx.fillText('▶', 70, 106 + i*12);
+      ctx.fillText(MENU_OPTS[i], 80, 106 + i*12);
+    }
+  } else if (!dialogActive()){
+    drawBox(4, 100, 152, 40);
+    setFont(8); ctx.fillStyle = GB.k;
+    ctx.fillText('¿Qué debe hacer', 12, 108);
+    ctx.fillText('tu criatura?', 12, 121);
+  }
+}
+
+/* ============================================================
+   Dex (overlay HTML)
+   ============================================================ */
+function drawSilhouette(cv, rows){
+  var c2 = cv.getContext('2d');
+  c2.clearRect(0,0,cv.width,cv.height);
+  c2.fillStyle = GB.k;
+  var scale = 3;
+  var ox = Math.floor((cv.width - spriteW(rows)*scale)/2);
+  var oy = Math.floor((cv.height - rows.length*scale)/2);
+  for (var y=0;y<rows.length;y++) for (var x=0;x<rows[y].length;x++){
+    if (rows[y].charAt(x) !== '.') c2.fillRect(ox + x*scale, oy + y*scale, scale, scale);
+  }
+}
+function drawMiniSprite(cv, rows){
+  var c2 = cv.getContext('2d');
+  c2.clearRect(0,0,cv.width,cv.height);
+  var scale = 3;
+  var ox = Math.floor((cv.width - spriteW(rows)*scale)/2);
+  var oy = Math.floor((cv.height - rows.length*scale)/2);
+  for (var y=0;y<rows.length;y++) for (var x=0;x<rows[y].length;x++){
+    var ch = rows[y].charAt(x);
+    if (ch === '.') continue;
+    c2.fillStyle = PAL[ch] || GB.k;
+    c2.fillRect(ox + x*scale, oy + y*scale, scale, scale);
+  }
+}
+function renderDex(){
+  var grid = document.getElementById('dexGrid');
+  grid.innerHTML = '';
+  document.getElementById('dexSub').innerHTML =
+    'CAPTURADAS: ' + caughtCount() + ' / ' + CREATURES.length + '<br>85 MÁS LLEGARÁN PRONTO…';
+  for (var i=0;i<CREATURES.length;i++){
+    var c = CREATURES[i];
+    var owned = save.dex.indexOf(c.id) !== -1;
+    var cell = document.createElement('div');
+    cell.className = 'dex-cell' + (owned ? '' : ' unknown');
+    var cv = document.createElement('canvas');
+    cv.width = 56; cv.height = 48;
+    cell.appendChild(cv);
+    var nm = document.createElement('div');
+    nm.className = 'nm';
+    nm.textContent = owned ? c.name : '???';
+    cell.appendChild(nm);
+    var tp = document.createElement('div');
+    tp.className = 'tp';
+    tp.textContent = owned ? c.type : 'Sin registrar';
+    cell.appendChild(tp);
+    grid.appendChild(cell);
+    if (owned) drawMiniSprite(cv, SPRITES[c.id]); else drawSilhouette(cv, SPRITES[c.id]);
+  }
+}
+document.getElementById('btnDex').addEventListener('click', function(){
+  renderDex();
+  document.getElementById('dexOverlay').classList.add('open');
+});
+document.getElementById('btnDexClose').addEventListener('click', function(){
+  document.getElementById('dexOverlay').classList.remove('open');
+});
+document.getElementById('dexOverlay').addEventListener('click', function(e){
+  if (e.target === this) this.classList.remove('open');
+});
+document.getElementById('btnErase').addEventListener('click', function(){
+  if (window.confirm('¿Borrar tu partida de AZTLÁN? Se perderán tu equipo y tus capturas.')){
+    eraseGame();
+    window.location.reload();
+  }
+});
+
+/* ============================================================
+   Bucle principal e inicio
+   ============================================================ */
+function updateTitle(){
+  if (aPressed){
+    aPressed = false;
+    if (save.started){ syncPlayerToSave(); STATE = 'map'; }
+    else startIntro();
+  }
+  bPressed = false;
+}
+function updateIntro(){
+  dialogUpdate();
+  if (dialogActive() && aPressed){ aPressed = false; dialogAdvance(); }
+  bPressed = false;
+}
+function frame(){
+  switch(STATE){
+    case 'title': updateTitle(); drawTitle(); break;
+    case 'intro': updateIntro(); drawIntroScene(); drawDialog(); break;
+    case 'choose': updateChoose(); drawChoose(); break;
+    case 'map': updateMap(); drawMap(); drawDialog(); break;
+    case 'battle': updateBattle(); drawBattle(); drawDialog(); break;
+  }
+  aPressed = false; bPressed = false;
+  requestAnimationFrame(frame);
+}
+loadGame();
+if (save.started) syncPlayerToSave();
+updateHUD();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
