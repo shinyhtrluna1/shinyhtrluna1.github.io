@@ -138,6 +138,13 @@ h1{font-size:clamp(1.9rem,7vw,2.6rem);margin:12px 0 6px}
 .overlay p b{color:var(--ink)}
 .overlay .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
 .overlay img.end-eevee{height:74px;width:auto;margin:0 auto 6px;image-rendering:pixelated}
+/* ---------- botón de música ---------- */
+.music-btn{position:fixed;top:12px;right:12px;z-index:50;width:48px;height:48px;border-radius:50%;
+  background:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 rgba(33,56,110,.35);cursor:pointer;
+  font-size:1.25rem;line-height:1;display:grid;place-items:center;transition:transform .15s, box-shadow .15s}
+.music-btn:hover{transform:translateY(-2px)}
+.music-btn:active{transform:translateY(1px);box-shadow:0 2px 0 rgba(33,56,110,.35)}
+.music-btn.off{opacity:.55;filter:grayscale(.6)}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:26px 0 34px}
 footer a{color:var(--blue);font-weight:800;text-decoration:none}
 @media (prefers-reduced-motion: reduce){
@@ -146,6 +153,7 @@ footer a{color:var(--blue);font-weight:800;text-decoration:none}
 </style>
 </head>
 <body>
+<button class="music-btn" id="musicBtn" type="button" aria-label="Silenciar música" title="Música: encendida">🔊</button>
 <div class="wrap">
   <header>
     <a class="backlink" href="../index.html#datos">← Volver a la página de Shiny htrluna</a>
@@ -227,6 +235,151 @@ footer a{color:var(--blue);font-weight:800;text-decoration:none}
   var endOverlay = document.getElementById('endOverlay');
   var finalScore = document.getElementById('finalScore');
   var finalBest = document.getElementById('finalBest');
+  var musicBtn = document.getElementById('musicBtn');
+
+  /* ================= MÚSICA CHIPTUNE ORIGINAL (WebAudio) =================
+     Melodía 100% original estilo Game Boy: onda cuadrada (lead),
+     triangular (bajo) y ruido (percusión). Sin archivos ni melodías
+     de ningún juego existente. Loop de 8 compases en Do mayor, 140 BPM. */
+  var Music = (function(){
+    var BPM = 140;
+    var STEP = 60 / BPM / 4;              // semicorchea
+    var TOTAL_STEPS = 128;                // 8 compases x 16 pasos
+    var MASTER_VOL = 0.2, DUCK_VOL = 0.08;
+    var ctx = null, master = null, noiseBuf = null;
+    var timer = null, step = 0, nextTime = 0;
+    var muted = false, playingMusic = false;
+
+    // Melodía: [nota MIDI, duración en pasos] — tema original "pueblo soleado"
+    var MELODY_EVENTS = [
+      [76,2],[79,2],[84,2],[79,2],[81,4],[79,2],[76,2],   // compás 1
+      [74,2],[76,2],[77,2],[76,2],[74,4],[72,2],[74,2],   // compás 2
+      [76,2],[79,2],[84,2],[79,2],[81,4],[79,2],[76,2],   // compás 3
+      [74,2],[76,2],[77,2],[74,2],[72,8],                 // compás 4
+      [77,2],[81,2],[84,2],[81,2],[79,4],[81,2],[79,2],   // compás 5
+      [76,2],[79,2],[81,2],[79,2],[76,4],[74,2],[76,2],   // compás 6
+      [77,2],[81,2],[79,2],[76,2],[74,2],[76,2],[77,2],[74,2], // compás 7
+      [72,2],[74,2],[76,2],[79,2],[84,8]                  // compás 8
+    ];
+    // Bajo por compás (raíz/quinta alternadas, una por tiempo)
+    var BASS_BARS = [
+      [48,55,48,55], [43,50,43,50], [48,55,48,55], [41,48,43,50],
+      [41,48,41,48], [48,55,48,55], [41,48,43,50], [48,55,48,55]
+    ];
+    // Expandir la melodía a un mapa paso -> {midi, len}
+    var melodyMap = {};
+    (function(){
+      var pos = 0;
+      for (var i = 0; i < MELODY_EVENTS.length; i++) {
+        melodyMap[pos] = { midi: MELODY_EVENTS[i][0], len: MELODY_EVENTS[i][1] };
+        pos += MELODY_EVENTS[i][1];
+      }
+    })();
+
+    function freq(midi){ return 440 * Math.pow(2, (midi - 69) / 12); }
+
+    function ensureCtx(){
+      if (ctx) return true;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = muted ? 0 : MASTER_VOL;
+      master.connect(ctx.destination);
+      var len = ctx.sampleRate;
+      noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var data = noiseBuf.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      return true;
+    }
+
+    function tone(type, midi, t, dur, vol){
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq(midi);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.008);
+      g.gain.setValueAtTime(vol, t + Math.max(0.01, dur - 0.03));
+      g.gain.linearRampToValueAtTime(0, t + dur);
+      osc.connect(g); g.connect(master);
+      osc.start(t); osc.stop(t + dur + 0.02);
+    }
+
+    function hat(t, vol){
+      var src = ctx.createBufferSource();
+      src.buffer = noiseBuf;
+      src.playbackRate.value = 1.7;
+      var f = ctx.createBiquadFilter();
+      f.type = 'highpass'; f.frequency.value = 6000;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+      src.connect(f); f.connect(g); g.connect(master);
+      src.start(t, Math.random() * 0.4); src.stop(t + 0.06);
+    }
+
+    function scheduleStep(s, t){
+      var m = melodyMap[s];
+      if (m) tone('square', m.midi, t, m.len * STEP * 0.92, 0.32);
+      if (s % 4 === 0) {
+        var bar = Math.floor(s / 16), beat = (s % 16) / 4;
+        tone('triangle', BASS_BARS[bar][beat], t, STEP * 4 * 0.9, 0.5);
+      }
+      if (s % 4 === 2) hat(t, 0.12);       // contratiempo
+      if (s % 16 === 0) hat(t, 0.05);      // respiro en el tiempo fuerte
+    }
+
+    function scheduler(){
+      while (nextTime < ctx.currentTime + 0.12) {
+        scheduleStep(step, nextTime);
+        nextTime += STEP;
+        step = (step + 1) % TOTAL_STEPS;
+      }
+    }
+
+    return {
+      start: function(){
+        if (!ensureCtx()) return;
+        if (ctx.state === 'suspended') ctx.resume();
+        if (playingMusic) { this.unduck(); return; }
+        master.gain.setTargetAtTime(muted ? 0 : MASTER_VOL, ctx.currentTime, 0.03);
+        step = 0;
+        nextTime = ctx.currentTime + 0.06;
+        timer = setInterval(scheduler, 25);
+        playingMusic = true;
+      },
+      duck: function(){
+        if (!ctx || !playingMusic) return;
+        master.gain.setTargetAtTime(muted ? 0 : DUCK_VOL, ctx.currentTime, 0.15);
+      },
+      unduck: function(){
+        if (!ctx || !playingMusic) return;
+        master.gain.setTargetAtTime(muted ? 0 : MASTER_VOL, ctx.currentTime, 0.1);
+      },
+      toggleMute: function(){
+        muted = !muted;
+        if (ctx && master) {
+          master.gain.setTargetAtTime(muted ? 0 : MASTER_VOL, ctx.currentTime, 0.02);
+        }
+        return muted;
+      },
+      isMuted: function(){ return muted; },
+      resume: function(){
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+      }
+    };
+  })();
+
+  musicBtn.addEventListener('click', function(){
+    var off = Music.toggleMute();
+    musicBtn.textContent = off ? '🔇' : '🔊';
+    musicBtn.classList.toggle('off', off);
+    musicBtn.title = off ? 'Música: silenciada' : 'Música: encendida';
+    musicBtn.setAttribute('aria-label', off ? 'Activar música' : 'Silenciar música');
+  });
+  // Si el navegador dejó el AudioContext suspendido, reanudar al primer toque
+  document.addEventListener('pointerdown', function(){ Music.resume(); }, { passive: true });
 
   var best = 0;
   try { best = parseInt(localStorage.getItem('salvaEeveeBest') || '0', 10) || 0; } catch(e){}
@@ -308,6 +461,7 @@ footer a{color:var(--blue);font-weight:800;text-decoration:none}
     endOverlay.classList.remove('show');
     mainBtn.textContent = '↻ Reiniciar';
     playing = true;
+    Music.start();
     spawnEevee();
     tickTimer = setInterval(function(){
       timeLeft--;
@@ -319,6 +473,7 @@ footer a{color:var(--blue);font-weight:800;text-decoration:none}
 
   function endGame(){
     playing = false;
+    Music.duck();
     clearTimeout(spawnTimer);
     clearInterval(tickTimer);
     timeN.textContent = '0';
