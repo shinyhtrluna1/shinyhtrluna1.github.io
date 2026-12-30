@@ -211,6 +211,22 @@ header{
 .fan-card .warn{background:#fff3f0;border:2px dashed var(--red);border-radius:12px;padding:10px 12px;color:#8f2a10;font-size:.9rem}
 .fan-card a.go{font-family:'Baloo 2',cursive;font-weight:700}
 .fan-note{margin-top:16px;text-align:center;color:var(--muted);font-size:.87rem}
+
+/* ---------- guías ---------- */
+.g-group{font-family:'Baloo 2',cursive;font-size:1.05rem;color:var(--blue-d);margin:22px 0 10px;letter-spacing:.02em}
+.g-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:700px){.g-grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1000px){.g-grid{grid-template-columns:repeat(4,1fr)}}
+.g-tile{border-radius:16px;padding:16px 14px;color:#fff;min-height:104px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden;text-decoration:none;transition:transform .25s,box-shadow .25s}
+.g-tile:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
+.g-tile h3{font-size:1.02rem;line-height:1.15;text-shadow:0 2px 8px rgba(0,0,0,.45)}
+.g-tile .plat{font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.92;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.g-tile .st{position:absolute;top:10px;right:10px;font-size:.66rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+  padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--ink)}
+.g-tile .st.ready{background:var(--yellow);color:#4a3500}
+.g-tile .st.soon{background:rgba(255,255,255,.85);color:var(--muted)}
+
 /* ---------- formatos / equipo ---------- */
 .fmt-grid{display:grid;grid-template-columns:1fr;gap:16px}
 @media(min-width:700px){.fmt-grid{grid-template-columns:repeat(2,1fr)}}
@@ -345,6 +361,7 @@ footer .hash{color:var(--yellow);font-weight:800;font-size:1rem}
       <a href="#isla-eevee">Isla Eevee</a>
       <a href="#videos">Videos</a>
       <a href="#fangames">Fangames</a>
+      <a href="#guias">Guías</a>
       <a href="#equipo">Mi equipo</a>
       <a href="#test">Test</a>
       <a href="#carta">Carta del día</a>
@@ -607,6 +624,84 @@ footer .hash{color:var(--yellow);font-weight:800;font-size:1rem}
       </article>
     </div>
     <p class="fan-note">🎬 Cada semana hay video largo de fangames en YouTube: los nuevos, los que están por salir y dónde jugar cada uno. Y esto apenas empieza: vienen fangames de Naruto, Dragon Ball, One Piece, Zelda, Mario, Sonic y más.<br>Todos los fangames son proyectos hechos por fans, gratuitos y sin relación con Nintendo ni con las compañías dueñas de cada franquicia. Descarga siempre desde el sitio oficial de cada proyecto. Estado de los juegos verificado el 29 de diciembre de 2026.</p>
+  </div>
+</section>
+
+
+<!-- ================= GUÍAS ================= -->
+<section id="guias">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Guías</span>
+      <h2>📚 Guías de los juegos</h2>
+      <p>El sueño: una guía de cada juego de Pokémon, como las bibliotecas de los grandes sitios de la comunidad, pero escrita a mi manera y en español. La parrilla ya está completa; las guías se van publicando por tandas, empezando por los clásicos. Toca una portada con «Guía lista» para leerla.</p>
+    </div>
+<h3 class="g-group">Generación 1 · Game Boy</h3>
+<div class="g-grid">
+<div class="g-tile" style="background:linear-gradient(135deg,#d32f2f,#1565c0)"><span class="st soon">Próximamente</span><h3>Pokémon Rojo y Azul</h3><span class="plat">Game Boy · 1996</span></div>
+<div class="g-tile" style="background:linear-gradient(135deg,#f9a825,#ef6c00)"><span class="st soon">Próximamente</span><h3>Pokémon Amarillo</h3><span class="plat">Game Boy · 1998</span></div>
+</div>
+<h3 class="g-group">Generación 2 · Game Boy Color</h3>
+<div class="g-grid">
+<div class="g-tile" style="background:linear-gradient(135deg,#c79100,#757575)"><span class="st soon">Próximamente</span><h3>Pokémon Oro y Plata</h3><span class="plat">GBC · 1999</span></div>
+<div class="g-tile" style="background:linear-gradient(135deg,#26a69a,#5e7fb8)"><span class="st soon">Próximamente</span><h3>Pokémon Cristal</h3><span class="plat">GBC · 2000</span></div>
+</div>
+<h3 class="g-group">Generación 3 · Game Boy Advance</h3>
+<div class="g-grid">
+<div class="g-tile" style="background:linear-gradient(135deg,#b71c1c,#0d47a1)"><span class="st soon">Próximamente</span><h3>Pokémon Rubí y Zafiro</h3><span class="plat">GBA · 2002</span></div>
+<a class="g-tile" style="background:linear-gradient(135deg,#e65100,#2e7d32)" href="guias/rojo-fuego.html"><span class="st ready">📖 Guía lista</span><h3>Pokémon Rojo Fuego y Verde Hoja</h3><span class="plat">GBA · 2004</span></a>
+<div class="g-tile" style="background:linear-gradient(135deg,#00695c,#43a047)"><span class="st soon">Próximamente</span><h3>Pokémon Esmeralda</h3><span class="plat">GBA · 2004</span></div>
+</div>
+<h3 class="g-group">Generación 4 · Nintendo DS</h3>
+<div class="g-grid">
+<div class="g-tile" style="background:linear-gradient(135deg,#5e7fb8,#c2185b)"><span class="st soon">Próximamente</span><h3>Pokémon Diamante y Perla</h3><span class="plat">DS · 2006</span></div>
+<div class="g-tile" style="background:linear-gradient(135deg,#37474f,#78909c)"><span class="st soon">Próximamente</span><h3>Pokémon Platino</h3><span class="plat">DS · 2008</span></div>
+<div class="g-tile" style="background:linear-gradient(135deg,#bf8f00,#616161)"><span class="st soon">Próximamente</span><h3>Pokémon HeartGold y SoulSilver</h3><span class="plat">DS · 2009</span></div>
+</div>
+<h3 class="g-group">Generación 5 · Nintendo DS</h3>
+<div class="g-grid">
+<div class="g-tile" style="background:linear-gradient(135deg,#212121,#fafafa)"><span class="st soon">Próximamente</span><h3>Pokémon Blanco y Negro</h3><span class="plat">DS · 2010</span></div>
+<div class="g-tile" style="background:linear-gradient(135deg,#37474f,#90a4ae)"><span class="st soon">Próximamente</span><h3>Pokémon Blanco 2 y Negro 2</h3><span class="plat">DS · 2012</span></div>
+</div>
+<h3 class="g-group">Generación 6 · Nintendo 3DS</h3>
+<div class="g-grid">
+<div class="g-tile" style="background:linear-gradient(135deg,#0d47a1,#b71c1c)"><span class="st soon">Próximamente</span><h3>Pokémon X e Y</h3><span class="plat">3DS · 2013</span></div>
+<div class="g-tile" style="background:linear-gradient(135deg,#c62828,#283593)"><span class="st soon">Próximamente</span><h3>Pokémon Rubí Omega y Zafiro Alfa</h3><span class="plat">3DS · 2014</span></div>
+</div>
+<h3 class="g-group">Generación 7 · 3DS y Switch</h3>
+<div class="g-grid">
+<div class="g-tile" style="background:linear-gradient(135deg,#ef6c00,#3949ab)"><span class="st soon">Próximamente</span><h3>Pokémon Sol y Luna</h3><span class="plat">3DS · 2016</span></div>
+<div class="g-tile" style="background:linear-gradient(135deg,#f9a825,#4527a0)"><span class="st soon">Próximamente</span><h3>Pokémon Ultrasol y Ultraluna</h3><span class="plat">3DS · 2017</span></div>
+<div class="g-tile" style="background:linear-gradient(135deg,#f9a825,#6d4c41)"><span class="st soon">Próximamente</span><h3>Pokémon Let's Go, Pikachu! y Eevee!</h3><span class="plat">Switch · 2018</span></div>
+</div>
+<h3 class="g-group">Generación 8 · Nintendo Switch</h3>
+<div class="g-grid">
+<div class="g-tile" style="background:linear-gradient(135deg,#00838f,#ad1457)"><span class="st soon">Próximamente</span><h3>Pokémon Espada y Escudo</h3><span class="plat">Switch · 2019</span></div>
+<div class="g-tile" style="background:linear-gradient(135deg,#6a7fd0,#d06a9b)"><span class="st soon">Próximamente</span><h3>Pokémon Diamante Brillante y Perla Reluciente</h3><span class="plat">Switch · 2021</span></div>
+<div class="g-tile" style="background:linear-gradient(135deg,#546e7a,#8d6e63)"><span class="st soon">Próximamente</span><h3>Leyendas Pokémon: Arceus</h3><span class="plat">Switch · 2022</span></div>
+</div>
+<h3 class="g-group">Generación 9 · Switch y Switch 2</h3>
+<div class="g-grid">
+<div class="g-tile" style="background:linear-gradient(135deg,#c62828,#6a1b9a)"><span class="st soon">Próximamente</span><h3>Pokémon Escarlata y Púrpura</h3><span class="plat">Switch · 2022</span></div>
+<div class="g-tile" style="background:linear-gradient(135deg,#2e7d32,#37474f)"><span class="st soon">Próximamente</span><h3>Leyendas Pokémon: Z-A</h3><span class="plat">Switch 2 · 2025</span></div>
+</div>
+<h3 class="g-group">Spin-offs que también jugamos</h3>
+<div class="g-grid">
+<div class="g-tile" style="background:linear-gradient(135deg,#00838f,#26a69a)"><span class="st soon">Próximamente</span><h3>Pokémon GO</h3><span class="plat">Móviles · 2016</span></div>
+<div class="g-tile" style="background:linear-gradient(135deg,#4527a0,#ef6c00)"><span class="st soon">Próximamente</span><h3>Pokémon UNITE</h3><span class="plat">Switch y móviles · 2021</span></div>
+<div class="g-tile" style="background:linear-gradient(135deg,#1565c0,#7b1fa2)"><span class="st soon">Próximamente</span><h3>Pokémon TCG Pocket</h3><span class="plat">Móviles · 2024</span></div>
+<div class="g-tile" style="background:linear-gradient(135deg,#283593,#5e7fb8)"><span class="st soon">Próximamente</span><h3>Pokémon Sleep</h3><span class="plat">Móviles · 2023</span></div>
+<div class="g-tile" style="background:linear-gradient(135deg,#6a1b9a,#00838f)"><span class="st soon">Próximamente</span><h3>Mundo Misterioso: Equipo de Rescate DX</h3><span class="plat">Switch · 2020</span></div>
+<div class="g-tile" style="background:linear-gradient(135deg,#2e7d32,#00838f)"><span class="st soon">Próximamente</span><h3>New Pokémon Snap</h3><span class="plat">Switch · 2021</span></div>
+<div class="g-tile" style="background:linear-gradient(135deg,#37474f,#6a1b9a)"><span class="st soon">Próximamente</span><h3>Pokémon Colosseum y XD</h3><span class="plat">GameCube · 2003</span></div>
+<div class="g-tile" style="background:linear-gradient(135deg,#795548,#f9a825)"><span class="st soon">Próximamente</span><h3>Detective Pikachu</h3><span class="plat">3DS · 2018</span></div>
+</div>
+<h3 class="g-group">Fangames</h3>
+<div class="g-grid">
+<a class="g-tile" style="background:linear-gradient(135deg,#1b5e20,#7b1fa2)" href="guias/pokesurvivor.html"><span class="st ready">📖 Guía lista</span><h3>PokéSurvivor</h3><span class="plat">Navegador · Gratis</span></a>
+<a class="g-tile" style="background:linear-gradient(135deg,#e65100,#37474f)" href="#fangames"><span class="st">🚧 En desarrollo</span><h3>FireRed Remaster</h3><span class="plat">PC · En desarrollo</span></a>
+</div>
+    <p class="fan-note">Guías originales de Shiny htrluna, escritas desde la experiencia de juego. Pokémon y los nombres de los juegos son marcas de Nintendo, Game Freak y Creatures Inc.; este sitio es un proyecto de un fan, sin relación con ellos.</p>
   </div>
 </section>
 
