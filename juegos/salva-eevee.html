@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>¡Salva a los Eevee! — Juego de Isla Eevee | Shiny htrluna</title>
+<meta name="description" content="Minijuego de la serie Isla Eevee de Shiny htrluna: tienes 30 segundos para tocar a los Eevee y ponerlos a salvo. ¡El shiny vale 5!">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23fff' stroke='%23222' stroke-width='6'/><path d='M4 50a46 46 0 0 1 92 0z' fill='%23e3350d'/><rect x='4' y='46' width='92' height='8' fill='%23222'/><circle cx='50' cy='50' r='13' fill='%23fff' stroke='%23222' stroke-width='6'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#e3350d; --red-d:#b32708; --yellow:#ffcb05; --yellow-d:#c79c00;
+  --blue:#2a75bb; --blue-d:#1b4f82; --ink:#21386e; --dark:#23272f;
+  --soft:#f4f7ff; --line:#e3e9f7; --txt:#2b2f38; --muted:#5d6480;
+  --shadow:0 10px 30px rgba(33,56,110,.12);
+  --shadow-lg:0 18px 44px rgba(33,56,110,.18);
+  --r:20px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:'Nunito',system-ui,sans-serif;color:var(--txt);background:#fff;
+  line-height:1.55;overflow-x:hidden;min-height:100vh;
+}
+body::before{
+  content:"";position:fixed;inset:-60px;z-index:-1;pointer-events:none;
+  background-image:
+    radial-gradient(circle, rgba(255,203,5,.35) 2px, transparent 2.6px),
+    radial-gradient(circle, rgba(42,117,187,.22) 2px, transparent 2.6px),
+    radial-gradient(circle, rgba(227,53,13,.16) 1.6px, transparent 2.2px);
+  background-size:130px 130px, 190px 190px, 90px 90px;
+  background-position:0 0, 60px 80px, 30px 40px;
+  animation:starDrift 26s linear infinite;
+}
+@keyframes starDrift{from{background-position:0 0,60px 80px,30px 40px}to{background-position:130px 260px,-130px 340px,90px -180px}}
+h1,h2,.baloo{font-family:'Baloo 2',cursive;line-height:1.15;color:var(--ink)}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+header{padding:16px 0 4px;text-align:center}
+.backlink{display:inline-block;font-weight:800;font-size:.9rem;color:var(--blue);text-decoration:none;margin-bottom:8px}
+.backlink:hover{text-decoration:underline}
+.kicker{display:inline-block;background:var(--yellow);color:#5c4300;font-weight:800;
+  font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;padding:5px 14px;border-radius:999px;
+  border:2px solid var(--yellow-d);box-shadow:0 3px 0 var(--yellow-d)}
+h1{font-size:clamp(1.9rem,7vw,2.6rem);margin:12px 0 6px}
+.sub{color:var(--muted);font-size:1rem;max-width:480px;margin:0 auto}
+.sub b{color:var(--ink)}
+/* ---------- HUD ---------- */
+.hud{display:flex;gap:10px;justify-content:center;margin:18px 0 12px;flex-wrap:wrap}
+.hud .box{background:#fff;border:3px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+  padding:8px 18px;text-align:center;min-width:118px}
+.hud .box .n{font-family:'Baloo 2',cursive;font-weight:800;font-size:1.55rem;color:var(--ink);line-height:1.1}
+.hud .box .l{font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hud .box.time.low .n{color:var(--red);animation:pulseT .5s ease-in-out infinite alternate}
+@keyframes pulseT{from{transform:scale(1)}to{transform:scale(1.12)}}
+/* ---------- escenario ---------- */
+.stage{
+  position:relative;width:100%;max-width:520px;height:520px;margin:0 auto;border-radius:26px;overflow:hidden;
+  border:4px solid var(--ink);box-shadow:var(--shadow-lg);touch-action:manipulation;user-select:none;
+  background:linear-gradient(180deg,#8fd3ff 0%,#bfe8ff 34%,#7ec8f7 55%,#2a75bb 100%);
+}
+@media(max-width:480px){.stage{height:480px}}
+/* sol y nubes */
+.sun{position:absolute;top:16px;right:18px;width:54px;height:54px;border-radius:50%;
+  background:radial-gradient(circle,#fff3a6,#ffcb05 70%);box-shadow:0 0 26px 8px rgba(255,203,5,.55);z-index:1}
+.cloud{position:absolute;background:#fff;border-radius:999px;opacity:.92;z-index:1;animation:cloudMove linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud.c1{top:26px;left:-70px;width:74px;height:24px;animation-duration:34s}
+.cloud.c1::before{width:34px;height:34px;top:-16px;left:12px}
+.cloud.c1::after{width:24px;height:24px;top:-10px;left:42px}
+.cloud.c2{top:74px;left:-90px;width:56px;height:19px;animation-duration:47s;animation-delay:-20s;opacity:.75}
+.cloud.c2::before{width:26px;height:26px;top:-12px;left:9px}
+.cloud.c2::after{width:18px;height:18px;top:-8px;left:32px}
+@keyframes cloudMove{from{transform:translateX(0)}to{transform:translateX(680px)}}
+/* olas */
+.waves{position:absolute;left:0;right:0;bottom:0;height:120px;z-index:2;pointer-events:none;
+  background:
+    radial-gradient(circle at 20px -8px, transparent 22px, rgba(255,255,255,.35) 23px, transparent 26px),
+    radial-gradient(circle at 70px -8px, transparent 22px, rgba(255,255,255,.25) 23px, transparent 26px);
+  background-size:100px 30px;background-repeat:repeat-x;animation:waveSlide 3.2s linear infinite}
+@keyframes waveSlide{from{background-position:0 0,0 0}to{background-position:100px 0,100px 0}}
+/* isla */
+.island{position:absolute;left:50%;bottom:38px;transform:translateX(-50%);width:78%;height:120px;z-index:3;
+  background:radial-gradient(ellipse at 50% 30%,#ffe9a8 0%,#f5cf7a 55%,#e0aa4e 100%);
+  border-radius:50%;box-shadow:0 10px 0 rgba(27,79,130,.35), inset 0 -14px 24px rgba(160,110,30,.35)}
+.island::before{content:"";position:absolute;left:50%;top:-16px;transform:translateX(-50%);width:64%;height:44px;
+  background:radial-gradient(ellipse at 50% 50%,#7cc46a 0%,#4da34a 75%);border-radius:50%}
+/* puente a la zona segura */
+.bridge{position:absolute;top:0;left:50%;transform:translateX(-50%);width:86px;height:64px;z-index:3;
+  background:repeating-linear-gradient(180deg,#a9743f 0 10px,#8a5a2e 10px 13px);
+  border-left:5px solid #6f4520;border-right:5px solid #6f4520;border-radius:0 0 10px 10px}
+.safezone{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:4;
+  background:var(--yellow);color:#5c4300;font-family:'Baloo 2',cursive;font-weight:800;font-size:.72rem;
+  letter-spacing:.06em;padding:3px 12px;border-radius:0 0 12px 12px;border:2px solid var(--yellow-d);border-top:none;
+  box-shadow:0 3px 0 var(--yellow-d);white-space:nowrap}
+/* Eevee */
+.eevee{position:absolute;z-index:5;width:76px;height:76px;margin:-38px 0 0 -38px;cursor:pointer;
+  background:none;border:none;padding:0;animation:eeveeIn .18s ease-out}
+.eevee img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none;
+  filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+.eevee.shiny img{filter:drop-shadow(0 0 10px #ffd700) drop-shadow(0 0 20px rgba(255,215,0,.7))}
+.eevee.shiny::after{content:"⭐";position:absolute;top:-12px;right:-8px;font-size:1.15rem;animation:eeveeIn .2s ease-out}
+@keyframes eeveeIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.eevee.saved{animation:eeveeSave .45s ease-in forwards;pointer-events:none}
+@keyframes eeveeSave{
+  0%{transform:scale(1)}
+  30%{transform:scale(1.18) translateY(-16px)}
+  100%{transform:scale(.55) translateY(-120px);opacity:0}
+}
+.eevee.missed{animation:eeveeOut .25s ease-in forwards}
+@keyframes eeveeOut{to{transform:scale(.6);opacity:0}}
+/* +1 flotante */
+.plus{position:absolute;z-index:6;font-family:'Baloo 2',cursive;font-weight:800;font-size:1.3rem;color:#fff;
+  text-shadow:0 2px 0 var(--ink),0 0 8px rgba(33,56,110,.5);pointer-events:none;animation:plusFloat .7s ease-out forwards}
+.plus.gold{color:var(--yellow);font-size:1.6rem}
+@keyframes plusFloat{from{transform:translateY(0);opacity:1}to{transform:translateY(-52px);opacity:0}}
+/* ---------- controles y pantallas ---------- */
+.controls{text-align:center;margin:16px 0 6px}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:'Baloo 2',cursive;font-weight:700;
+  font-size:1.05rem;padding:12px 28px;border-radius:999px;border:3px solid transparent;cursor:pointer;
+  transition:transform .2s, box-shadow .2s;box-shadow:0 5px 0 rgba(0,0,0,.18);text-decoration:none}
+.btn:hover{transform:translateY(-3px) scale(1.02)}
+.btn:active{transform:translateY(1px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn-red{background:var(--red);color:#fff;border-color:var(--red-d)}
+.btn-blue{background:var(--blue);color:#fff;border-color:var(--blue-d)}
+.howto{max-width:480px;margin:10px auto 0;text-align:center;color:var(--muted);font-size:.93rem}
+.howto b{color:var(--ink)}
+.overlay{position:absolute;inset:0;z-index:10;display:none;place-items:center;text-align:center;
+  background:rgba(33,56,110,.72);backdrop-filter:blur(3px);padding:20px}
+.overlay.show{display:grid;animation:popIn .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.overlay .panel{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:24px 20px;max-width:420px;
+  box-shadow:var(--shadow-lg)}
+.overlay h2{font-size:1.7rem;margin-bottom:6px}
+.overlay .final-score{font-family:'Baloo 2',cursive;font-weight:800;font-size:2.6rem;color:var(--red);line-height:1.1}
+.overlay .best{font-weight:800;color:var(--blue);margin:2px 0 10px}
+.overlay p{color:var(--muted);font-size:.97rem;margin-bottom:12px}
+.overlay p b{color:var(--ink)}
+.overlay .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.overlay img.end-eevee{height:74px;width:auto;margin:0 auto 6px;image-rendering:pixelated}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:26px 0 34px}
+footer a{color:var(--blue);font-weight:800;text-decoration:none}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="backlink" href="../index.html#datos">← Volver a la página de Shiny htrluna</a>
+    <div><span class="kicker">Minijuego · Isla Eevee</span></div>
+    <h1>🏝️ ¡Salva a los Eevee!</h1>
+    <p class="sub">La isla se hunde y los Eevee necesitan cruzar el puente. <b>Toca cada Eevee</b> en cuanto aparezca para ponerlo a salvo. Tienes <b>30 segundos</b>… y si ves uno <b>dorado ⭐</b>, ¡vale 5!</p>
+  </header>
+
+  <div class="hud" aria-live="polite">
+    <div class="box"><div class="n" id="scoreN">0</div><div class="l">Eevee salvados</div></div>
+    <div class="box time" id="timeBox"><div class="n" id="timeN">30</div><div class="l">Segundos</div></div>
+    <div class="box"><div class="n" id="bestN">0</div><div class="l">Tu récord</div></div>
+  </div>
+
+  <div class="stage" id="stage" role="application" aria-label="Área del juego Salva a los Eevee">
+    <div class="sun"></div>
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="bridge"></div>
+    <div class="safezone">🌉 ZONA SEGURA</div>
+    <div class="island"></div>
+    <div class="waves"></div>
+
+    <div class="overlay" id="startOverlay">
+      <div class="panel">
+        <img class="end-eevee" src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/133.gif" alt="Eevee animado">
+        <h2>¿Listo, entrenador?</h2>
+        <p>Los Eevee aparecen por toda la isla y desaparecen rapidísimo. <b>Tócalos</b> para que crucen el puente a la zona segura. El <b>Eevee shiny dorado vale +5</b>, pero sale muy de vez en cuando. ⭐</p>
+        <div class="btns">
+          <button class="btn btn-red" id="startBtn" type="button">▶ ¡A salvar Eevee!</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="endOverlay">
+      <div class="panel">
+        <img class="end-eevee" src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/133.gif" alt="Eevee animado">
+        <h2>¡Se acabó el tiempo! ⏰</h2>
+        <div class="final-score" id="finalScore">0</div>
+        <div class="best" id="finalBest">Tu récord: 0</div>
+        <p>En la serie van <b>2,225 de 100,000 Eevee</b>. ¡Suscríbete a <b>Shiny htrluna</b> en YouTube y salva el tuyo!</p>
+        <div class="btns">
+          <a class="btn btn-red" href="https://www.youtube.com/@shinyhtrluna" target="_blank" rel="noopener">▶ Suscribirme en YouTube</a>
+          <button class="btn btn-blue" id="againBtn" type="button">↻ Jugar otra vez</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-red" id="mainBtn" type="button">▶ Iniciar</button>
+  </div>
+  <p class="howto">👆 <b>Cómo se juega:</b> pícale a Iniciar y toca cada Eevee antes de que desaparezca. Cada Eevee normal vale <b>+1</b> y el shiny dorado <b>+5</b>. Tu récord se guarda en este navegador.</p>
+
+  <footer>
+    Juego hecho por un fan para la comunidad de <a href="../index.html">Shiny htrluna</a> · Serie <a href="../index.html#isla-eevee">Isla Eevee</a><br>
+    Pokémon y Eevee son marcas de Nintendo, Game Freak y Creatures Inc. Este sitio no tiene relación con ellos.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var EEVEE = "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/133.gif";
+  var EEVEE_SHINY = "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-v/black-white/animated/shiny/133.gif";
+  var GAME_SECONDS = 30;
+  var LIFE_MS = 900;          // cuánto se queda visible cada Eevee
+  var SHINY_CHANCE = 1/15;    // ~1 de cada 15 es shiny
+
+  var stage = document.getElementById('stage');
+  var scoreN = document.getElementById('scoreN');
+  var timeN = document.getElementById('timeN');
+  var timeBox = document.getElementById('timeBox');
+  var bestN = document.getElementById('bestN');
+  var mainBtn = document.getElementById('mainBtn');
+  var startBtn = document.getElementById('startBtn');
+  var againBtn = document.getElementById('againBtn');
+  var startOverlay = document.getElementById('startOverlay');
+  var endOverlay = document.getElementById('endOverlay');
+  var finalScore = document.getElementById('finalScore');
+  var finalBest = document.getElementById('finalBest');
+
+  var best = 0;
+  try { best = parseInt(localStorage.getItem('salvaEeveeBest') || '0', 10) || 0; } catch(e){}
+  bestN.textContent = best;
+
+  var playing = false, score = 0, timeLeft = GAME_SECONDS;
+  var spawnTimer = null, tickTimer = null;
+
+  function spawnInterval(){
+    // arranca tranquilo y acelera un poco al final
+    var elapsed = GAME_SECONDS - timeLeft;
+    return Math.max(430, 680 - elapsed * 9);
+  }
+
+  function spawnEevee(){
+    if (!playing) return;
+    var rect = stage.getBoundingClientRect();
+    var shiny = Math.random() < SHINY_CHANCE;
+    var size = 76;
+    // margen para que no nazca pegado a los bordes ni sobre el puente
+    var x = 46 + Math.random() * (rect.width - 92);
+    var y = 92 + Math.random() * (rect.height - 150);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'eevee' + (shiny ? ' shiny' : '');
+    btn.style.left = x + 'px';
+    btn.style.top = y + 'px';
+    btn.setAttribute('aria-label', shiny ? 'Eevee shiny, vale 5' : 'Eevee, tócalo para salvarlo');
+    var img = document.createElement('img');
+    img.src = shiny ? EEVEE_SHINY : EEVEE;
+    img.alt = '';
+    btn.appendChild(img);
+    stage.appendChild(btn);
+
+    var life = setTimeout(function(){
+      if (btn.parentNode && !btn.classList.contains('saved')) {
+        btn.classList.add('missed');
+        setTimeout(function(){ if (btn.parentNode) btn.parentNode.removeChild(btn); }, 260);
+      }
+    }, LIFE_MS);
+
+    btn.addEventListener('pointerdown', function(ev){
+      ev.preventDefault();
+      if (!playing || btn.classList.contains('saved')) return;
+      clearTimeout(life);
+      btn.classList.add('saved');
+      var pts = shiny ? 5 : 1;
+      score += pts;
+      scoreN.textContent = score;
+      showPlus(x, y, pts, shiny);
+      setTimeout(function(){ if (btn.parentNode) btn.parentNode.removeChild(btn); }, 470);
+    });
+
+    spawnTimer = setTimeout(spawnEevee, spawnInterval());
+  }
+
+  function showPlus(x, y, pts, gold){
+    var s = document.createElement('span');
+    s.className = 'plus' + (gold ? ' gold' : '');
+    s.textContent = '+' + pts;
+    s.style.left = (x - 12) + 'px';
+    s.style.top = (y - 52) + 'px';
+    stage.appendChild(s);
+    setTimeout(function(){ if (s.parentNode) s.parentNode.removeChild(s); }, 720);
+  }
+
+  function clearEevee(){
+    var list = stage.querySelectorAll('.eevee, .plus');
+    for (var i = 0; i < list.length; i++) list[i].parentNode.removeChild(list[i]);
+  }
+
+  function startGame(){
+    clearEevee();
+    score = 0; timeLeft = GAME_SECONDS;
+    scoreN.textContent = '0';
+    timeN.textContent = GAME_SECONDS;
+    timeBox.classList.remove('low');
+    startOverlay.classList.remove('show');
+    endOverlay.classList.remove('show');
+    mainBtn.textContent = '↻ Reiniciar';
+    playing = true;
+    spawnEevee();
+    tickTimer = setInterval(function(){
+      timeLeft--;
+      timeN.textContent = Math.max(0, timeLeft);
+      if (timeLeft <= 5) timeBox.classList.add('low');
+      if (timeLeft <= 0) endGame();
+    }, 1000);
+  }
+
+  function endGame(){
+    playing = false;
+    clearTimeout(spawnTimer);
+    clearInterval(tickTimer);
+    timeN.textContent = '0';
+    var list = stage.querySelectorAll('.eevee');
+    for (var i = 0; i < list.length; i++) {
+      list[i].classList.add('missed');
+      (function(el){ setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 260); })(list[i]);
+    }
+    if (score > best) {
+      best = score;
+      try { localStorage.setItem('salvaEeveeBest', String(best)); } catch(e){}
+    }
+    bestN.textContent = best;
+    finalScore.textContent = score + (score === 1 ? ' Eevee salvado' : ' Eevee salvados');
+    finalBest.textContent = 'Tu récord: ' + best;
+    endOverlay.classList.add('show');
+  }
+
+  mainBtn.addEventListener('click', startGame);
+  startBtn.addEventListener('click', startGame);
+  againBtn.addEventListener('click', startGame);
+  startOverlay.classList.add('show');
+})();
+</script>
+</body>
+</html>
